@@ -124,7 +124,7 @@ type Slim<T> = T extends unknown ? Pick<T, Extract<keyof T, "eventName" | "args"
 type ScanLog = Slim<RawLog>;
 type LogCache = { scannedTo: bigint; logs: ScanLog[] };
 
-const CONFIRMED = 12n;
+const CONFIRMED = 64n; // ~2 epoch (~13 phút): sau mốc này block trên Sepolia đã được chốt (finalized)
 const PERSIST = CHAIN.id !== 31337; // node Hardhat local bị reset liên tục nên chỉ giữ trong bộ nhớ
 const CACHE_KEY = `cleanhandover:logs:v1:${CHAIN.id}:${ESCROW.toLowerCase()}`;
 let memCache: LogCache | null = null;
@@ -132,15 +132,44 @@ let memCache: LogCache | null = null;
 const slim = (l: RawLog) =>
   ({ eventName: l.eventName, args: l.args, blockNumber: l.blockNumber, transactionHash: l.transactionHash }) as ScanLog;
 
+/** Kiểu JS mà viem trả về cho từng kiểu Solidity của tham số sự kiện. */
+function matchesAbiType(type: string, v: unknown) {
+  const uint = /^u?int(\d*)$/.exec(type);
+  if (uint) return Number(uint[1] || 256) > 48 ? typeof v === "bigint" : typeof v === "number";
+  if (type === "address") return typeof v === "string" && /^0x[0-9a-fA-F]{40}$/.test(v);
+  if (type === "bool") return typeof v === "boolean";
+  if (/^bytes\d*$/.test(type)) return typeof v === "string" && /^0x([0-9a-fA-F]{2})*$/.test(v);
+  return false;
+}
+
+/** Bộ đệm đọc từ localStorage có thể hỏng hoặc bị sửa: kiểm tra từng log theo đúng ABI sự kiện, sai một chỗ là bỏ cả bộ đệm. */
+function isValidCache(c: unknown): c is LogCache {
+  if (!c || typeof c !== "object") return false;
+  const { scannedTo, logs } = c as Record<string, unknown>;
+  if (typeof scannedTo !== "bigint" || !Array.isArray(logs)) return false;
+  return logs.every((l) => {
+    if (!l || typeof l !== "object") return false;
+    const { eventName, args, blockNumber, transactionHash } = l as Record<string, unknown>;
+    const item = Object.values(EV).find((e) => e.name === eventName);
+    if (!item || typeof blockNumber !== "bigint" || blockNumber > scannedTo) return false;
+    if (typeof transactionHash !== "string" || !/^0x[0-9a-fA-F]{64}$/.test(transactionHash)) return false;
+    if (!args || typeof args !== "object") return false;
+    return item.inputs.every((i) => matchesAbiType(i.type, (args as Record<string, unknown>)[i.name!]));
+  });
+}
+
 function loadCache(): LogCache | null {
   if (!PERSIST) return null;
   try {
     const raw = localStorage.getItem(CACHE_KEY);
     if (!raw) return null;
     // JSON không có bigint: lưu dưới dạng {"$n":"123"} rồi đổi lại khi đọc
-    return JSON.parse(raw, (_, v) => (v && typeof v === "object" && typeof v.$n === "string" ? BigInt(v.$n) : v));
-  } catch {
+    const parsed: unknown = JSON.parse(raw, (_, v) => (v && typeof v === "object" && typeof v.$n === "string" ? BigInt(v.$n) : v));
+    if (isValidCache(parsed)) return parsed;
+    localStorage.removeItem(CACHE_KEY);
     return null;
+  } catch {
+    return null; // JSON hỏng hoặc "$n" không phải số: coi như chưa có bộ đệm, quét lại từ đầu
   }
 }
 
