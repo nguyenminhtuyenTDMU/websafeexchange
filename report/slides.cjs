@@ -134,25 +134,30 @@ pres.addSection({ title: 'Mở đầu' });
 // ── 4. Bàn giao sạch ──
 pres.addSection({ title: 'Thiết kế' });
 {
-  const s = content('Thiết kế', 'Thế nào là "bàn giao sạch"',
-    'Định nghĩa trung tâm của đề tài: ví được coi là bàn giao sạch khi đồng thời thỏa bảy điều kiện cấu hình và người mua còn nhận đủ tài sản mình kỳ vọng. Guard, module guard và fallback handler không có hàm đọc, phải đọc thẳng khe lưu trữ qua getStorageAt.');
+  const s = content('Thiết kế', '"Bàn giao sạch" và 13 kịch bản tấn công',
+    'Định nghĩa trung tâm của đề tài: ví được coi là bàn giao sạch khi đồng thời thỏa bảy điều kiện cấu hình và người mua còn nhận đủ tài sản mình kỳ vọng. Guard, module guard và fallback handler không có hàm đọc, verifier đọc thẳng khe lưu trữ qua getStorageAt. Bên phải là các kịch bản còn lại của mô hình nguy cơ, mỗi kịch bản có cơ chế phòng thủ và ca kiểm thử riêng. T13 là giới hạn đã biết: allowance cấp từ trước không lộ ra khi đọc trạng thái ví.');
   const conds = [
-    ['T7', 'Ví chạy mã Safe chính thức'], ['T1', 'Tập owner đúng bằng tập mới'], ['T2', 'Ngưỡng ký đúng thỏa thuận'],
+    ['T7', 'Ví chạy mã Safe chính thức'], ['T1', 'Owner đúng bằng tập mới'], ['T2', 'Ngưỡng ký đúng thỏa thuận'],
     ['T3', 'Không còn module nào'], ['T4', 'Không có guard'], ['T4b', 'Không có module guard'], ['T5', 'Fallback handler hợp lệ'],
   ];
   conds.forEach(([t, txt], i) => {
     const col = i % 2, row = Math.floor(i / 2);
-    const x = M + col * 3.25, y = 1.3 + row * 0.62;
+    const x = M + col * 3.05, y = 1.3 + row * 0.62;
     tag(s, t, x, y + 0.03, C.text2, C.background1, 0.55);
-    s.addText(txt, { x: x + 0.7, y, w: 2.5, h: 0.36, fontSize: 13, color: C.text1, valign: 'middle', margin: 0, isTextBox: true });
+    s.addText(txt, { x: x + 0.7, y, w: 2.3, h: 0.36, fontSize: 13, color: C.text1, valign: 'middle', margin: 0, isTextBox: true });
   });
   // tài sản
-  tag(s, 'T6', M + 3.25, 1.3 + 3 * 0.62 + 0.03, C.accent1, C.background1, 0.55);
-  s.addText('Tài sản kỳ vọng còn đủ', { x: M + 3.95, y: 1.3 + 3 * 0.62, w: 2.5, h: 0.36, fontSize: 13, bold: true, color: C.accent1, valign: 'middle', margin: 0, isTextBox: true });
-  card(s, 7.15, 1.3, 2.35, 3.3, C.background2);
-  s.addText('Cấu hình ẩn', { x: 7.33, y: 1.5, w: 2.0, h: 0.35, fontSize: 15, bold: true, color: C.text2, margin: 0, isTextBox: true });
-  s.addText('Guard, module guard và fallback handler không có hàm đọc công khai. Verifier đọc thẳng khe lưu trữ của ví qua getStorageAt; đọc lỗi thì coi như chưa đạt.', { x: 7.33, y: 1.9, w: 2.0, h: 2.5, fontSize: 12, color: C.text1, valign: 'top', margin: 0, isTextBox: true });
-  s.addText('Mã T là kịch bản tấn công tương ứng trong mô hình nguy cơ', { x: M, y: 4.45, w: 6, h: 0.3, fontSize: 10, color: C.accent4, margin: 0, isTextBox: true });
+  tag(s, 'T6', M + 3.05, 1.3 + 3 * 0.62 + 0.03, C.accent1, C.background1, 0.55);
+  s.addText('Tài sản kỳ vọng còn đủ', { x: M + 3.75, y: 1.3 + 3 * 0.62, w: 2.3, h: 0.36, fontSize: 13, bold: true, color: C.accent1, valign: 'middle', margin: 0, isTextBox: true });
+  card(s, 6.75, 1.3, 2.75, 3.4, C.background2);
+  s.addText('Kịch bản theo thời gian', { x: 6.93, y: 1.42, w: 2.4, h: 0.32, fontSize: 13, bold: true, color: C.text2, margin: 0, isTextBox: true });
+  [['T8', 'Bọc bàn giao trong lệnh ví'], ['T9', 'Đổi điều kiện phút chót'], ['T10', 'Ôm tiền, kéo dài'],
+   ['T11', 'Người mua phá ví sau nhận'], ['T12', 'Reentrancy'], ['T13', 'Allowance cấp từ trước']].forEach(([t, txt], i) => {
+    const y = 1.85 + i * 0.46, lim = t === 'T13';
+    tag(s, t, 6.93, y + 0.02, lim ? C.accent4 : C.text2, C.background1, 0.5);
+    s.addText(txt, { x: 7.5, y, w: 1.95, h: 0.34, fontSize: 11, color: lim ? C.accent4 : C.text1, valign: 'middle', margin: 0, isTextBox: true });
+  });
+  s.addText('Guard, module guard, fallback handler không có hàm đọc: verifier đọc thẳng khe lưu trữ (getStorageAt). T13: giới hạn đã biết.', { x: M, y: 4.3, w: 6.1, h: 0.45, fontSize: 10, color: C.accent4, valign: 'top', margin: 0, isTextBox: true });
 }
 
 // ── 5. Phương án ban đầu ──
@@ -205,7 +210,7 @@ pres.addSection({ title: 'Thiết kế' });
   const cols = [
     ['Trục ví · IWalletVerifier', 'Adapter tham chiếu SafeWalletVerifier cho Safe 1.3.0, 1.4.1, 1.5.0 (8 singleton chính thức).'],
     ['Trục tài sản · IAssetChecker', 'Bốn bộ kiểm tra: số dư ETH, số dư ERC-20, chủ NFT ERC-721, owner() theo Ownable.'],
-    ['Bất biến sau triển khai', 'Không owner, không hàm quản trị, không proxy: không ai đổi được luật, kể cả tác giả.'],
+    ['Bất biến sau triển khai', 'Không owner, không proxy: không ai đổi được luật, kể cả tác giả. Mở rộng bằng hợp đồng mới đứng cạnh.'],
   ];
   cols.forEach(([h, d], i) => {
     const x = M + i * 3.07;
@@ -215,61 +220,34 @@ pres.addSection({ title: 'Thiết kế' });
   });
 }
 
-// ── 8. Vòng đời ──
-{
-  const s = content('Thiết kế', 'Vòng đời một giao dịch',
-    'Bốn trạng thái. Bàn giao và giải ngân gộp trong một hàm nên không có trạng thái trung gian nào để tấn công. Tiền được rút theo kiểu pull-payment: hợp đồng chỉ ghi có, người nhận tự rút.');
-  fit(s, png('state.png'), M, 1.15, 5.4, 3.6);
-  const st = [
-    ['OPEN', 'Đã niêm yết; người bán chuẩn bị ví', C.accent4],
-    ['FUNDED', 'Người mua đã nạp; ví bị khóa', C.accent6],
-    ['COMPLETED', 'Đã bàn giao sạch, đã ghi có cho người bán', C.accent1],
-    ['CANCELLED', 'Hủy, quá hạn hoặc ví bị thay đổi; hoàn tiền', C.accent2],
-  ];
-  st.forEach(([k, d, col], i) => {
-    const y = 1.35 + i * 0.8;
-    tag(s, k, 6.2, y, col, C.background1, 1.3);
-    s.addText(d, { x: 6.2, y: y + 0.34, w: 3.3, h: 0.36, fontSize: 12, color: C.text1, margin: 0, isTextBox: true });
-  });
-}
-
-// ── 9. Mô hình nguy cơ ──
-{
-  const s = content('Thiết kế', 'Mô hình nguy cơ: 13 kịch bản tấn công',
-    'Mỗi kịch bản có một cơ chế phòng thủ trên chuỗi và ca kiểm thử tương ứng. T13 là giới hạn đã biết: rút qua allowance đã cấp từ trước, nếu xảy ra sau bàn giao thì đọc trạng thái ví không phát hiện được.');
-  const rows = [
-    ['T1', 'Giữ owner ẩn'], ['T2', 'Sai ngưỡng ký'], ['T3', 'Cài module cửa hậu'], ['T4', 'Cài guard / module guard'],
-    ['T5', 'Fallback handler giả chữ ký'], ['T6', 'Rút tài sản'], ['T7', 'Đổi singleton giả mạo'],
-    ['T8', 'Bọc bàn giao trong giao dịch của ví'], ['T9', 'Đổi điều kiện phút chót'], ['T10', 'Ôm tiền, kéo dài'],
-    ['T11', 'Người mua phá ví sau khi nhận'], ['T12', 'Reentrancy'], ['T13', 'Allowance cấp từ trước'],
-  ];
-  rows.forEach(([t, txt], i) => {
-    const col = Math.floor(i / 7), row = i % 7;
-    const x = M + col * 4.6, y = 1.2 + row * 0.47;
-    const limit = t === 'T13';
-    tag(s, t, x, y + 0.04, limit ? C.accent4 : C.text2, C.background1, 0.6);
-    s.addText(txt + (limit ? '  (giới hạn đã biết)' : ''), { x: x + 0.75, y, w: 3.8, h: 0.38, fontSize: 13, color: limit ? C.accent4 : C.text1, valign: 'middle', margin: 0, isTextBox: true });
-  });
-}
-
-// ── 10. Dapp ──
+// ── 8. Dapp ──
 pres.addSection({ title: 'Ứng dụng' });
 {
-  const s = content('Ứng dụng', 'Dapp và trợ lý hướng dẫn bàn giao',
-    'Dapp chạy hoàn toàn trong trình duyệt, không có máy chủ. Trợ lý đọc mặt nạ bit hợp đồng trả về, nên giao diện và hợp đồng không thể đánh giá khác nhau. Trợ lý chỉ chẩn đoán và hướng dẫn, không tự gửi giao dịch thay người bán, đúng đề cương. Ba màn tra cứu đọc từ sự kiện của hợp đồng.');
-  s.addText([
-    { text: 'Đọc kết quả từ chính hợp đồng (getReadiness, getHandoverStatus)', options: { bullet: true, breakLine: true } },
-    { text: 'Mỗi điều kiện gắn một mã T và một hướng dẫn khắc phục', options: { bullet: true, breakLine: true } },
-    { text: 'Chỉ chẩn đoán, không tự gửi giao dịch thay người bán', options: { bullet: true, breakLine: true } },
-    { text: 'Làm mới mỗi 12 giây; hộp xem lại trước mọi thao tác chuyển tiền', options: { bullet: true, breakLine: true } },
-    { text: 'Tra cứu: danh sách, chi tiết, lịch sử theo địa chỉ, đọc từ sự kiện', options: { bullet: true } },
-  ], { x: M, y: 1.25, w: 3.7, h: 3.4, fontSize: 13, color: C.text1, valign: 'top', margin: 0, paraSpaceAfter: 8, isTextBox: true });
-  const shot = png('02-ban-vua-niem-yet.png', IMG);
-  fit(s, shot, 4.4, 1.2, 5.1, 3.5, { shadow: { type: 'outer', color: '000000', opacity: 0.18, blur: 6, offset: 2, angle: 90 } });
-  s.addText('Báo cáo kiểm tra khi ví chưa sẵn sàng (chạy thử trên mạng cục bộ)', { x: 4.4, y: 4.72, w: 5.1, h: 0.25, fontSize: 10, color: C.accent4, align: 'center', margin: 0, isTextBox: true });
+  const s = content('Ứng dụng', 'Dapp: trợ lý bàn giao và kiểm tra ví',
+    'Dapp chạy hoàn toàn trong trình duyệt, không có máy chủ. Bên trái là trợ lý của người bán: đọc mặt nạ bit hợp đồng trả về nên giao diện và hợp đồng không thể đánh giá khác nhau; trợ lý chỉ chẩn đoán và hướng dẫn, không tự gửi giao dịch. Bên phải là màn kiểm tra ví: dán một địa chỉ Safe bất kỳ là thấy ví có module lạ, guard hay không, dùng chính hàm checkReadiness của verifier, không cần kết nối ví. Người mua dùng để xem ví trước khi mua và xác nhận lại sau bàn giao.');
+  const shadow = { shadow: { type: 'outer', color: '000000', opacity: 0.18, blur: 6, offset: 2, angle: 90 } };
+  const shots = [
+    ['02-ban-vua-niem-yet.png', 'Trợ lý: điều kiện nào chưa đạt, khắc phục ra sao'],
+    ['12-kiem-tra-vi.png', 'Kiểm tra ví sau bàn giao: ví sạch, owner là người mua'],
+  ];
+  shots.forEach(([f, cap], i) => {
+    const x = M + i * 4.6;
+    fit(s, png(f, IMG), x, 1.15, 4.4, 2.6, shadow);
+    s.addText(cap, { x, y: 3.8, w: 4.4, h: 0.25, fontSize: 10, color: C.accent4, align: 'center', margin: 0, isTextBox: true });
+  });
+  const pts = [
+    ['Một nguồn sự thật', 'Kết quả đọc từ hợp đồng; mỗi điều kiện gắn mã T và cách khắc phục'],
+    ['Không giữ khóa', 'Mọi thao tác do ví người dùng ký; mô phỏng trước, hộp xác nhận trước khi chuyển tiền'],
+    ['Tra cứu công khai', 'Danh sách giao dịch, lịch sử theo địa chỉ, kiểm tra ví: không cần kết nối ví'],
+  ];
+  pts.forEach(([h, d], i) => {
+    const x = M + i * 3.07;
+    s.addText([{ text: h, options: { bold: true, color: C.text2, breakLine: true } }, { text: d }],
+      { x, y: 4.15, w: 2.9, h: 0.8, fontSize: 11, color: C.text1, valign: 'top', margin: 0, isTextBox: true });
+  });
 }
 
-// ── 11. Kiểm thử ──
+// ── 9. Kiểm thử ──
 pres.addSection({ title: 'Kết quả' });
 {
   const s = content('Kết quả', 'Kiểm thử: không vi phạm bất biến nào',
@@ -292,10 +270,10 @@ pres.addSection({ title: 'Kết quả' });
   s.addText('Slither, Mythril: không phát hiện lỗi nằm ngoài mô hình nguy cơ', { x: 5.0, y: 4.45, w: 4.5, h: 0.3, fontSize: 11, color: C.accent4, margin: 0, isTextBox: true });
 }
 
-// ── 12. Sepolia ──
+// ── 10. Sepolia ──
 {
   const s = content('Kết quả', 'Chạy thật trên Sepolia',
-    'Các hợp đồng triển khai bằng Remix và MetaMask, mã nguồn đã xác minh trên Etherscan. Ngày 07/11/2026 một giao dịch thật đã chạy trọn vòng đời trên Sepolia với ví SafeL2 1.5.0. Sau bàn giao: owner duy nhất là người mua, không module, không guard, số dư hợp đồng ký quỹ về 0.');
+    'Các hợp đồng triển khai bằng Remix và MetaMask, mã nguồn đã xác minh trên Etherscan. Ngày 07/11/2026 một giao dịch thật đã chạy trọn vòng đời trên Sepolia với ví SafeL2 1.5.0, trên hợp đồng bản v2; bản v2.1 hiện hành chỉ thêm tập tài sản kỳ vọng ở hàm deposit, phần bàn giao không đổi. Sau bàn giao: owner duy nhất là người mua, không module, không guard, số dư hợp đồng ký quỹ về 0.');
   const rows = [
     ['Bước', 'Gas'],
     ['Bật hợp đồng ký quỹ làm module', '278.413'],
@@ -305,41 +283,41 @@ pres.addSection({ title: 'Kết quả' });
     ['Rút tiền (withdraw)', '40.694'],
   ].map((r, i) => r.map((t, j) => ({ text: t, options: { bold: i === 0, color: i === 0 ? HEX.lt1 : HEX.dk1, fill: { color: i === 0 ? HEX.dk2 : (i % 2 ? HEX.lt1 : HEX.lt2) }, align: j === 1 ? 'right' : 'left', valign: 'middle' } })));
   s.addTable(rows, { x: M, y: 1.25, w: 5.2, colW: [3.8, 1.4], fontSize: 12, fontFace: 'Arial', rowH: 0.42, border: { type: 'solid', pt: 0.5, color: HEX.accent5 }, margin: [0, 0.1, 0, 0.1] });
-  s.addText('Giao dịch thực nghiệm #1, 07/11/2026, ví SafeL2 1.5.0', { x: M, y: 3.88, w: 5.2, h: 0.3, fontSize: 10, color: C.accent4, margin: 0, isTextBox: true });
+  s.addText('Giao dịch thực nghiệm #1, 07/11/2026, ví SafeL2 1.5.0, hợp đồng bản v2', { x: M, y: 3.88, w: 5.2, h: 0.3, fontSize: 10, color: C.accent4, margin: 0, isTextBox: true });
   card(s, 6.05, 1.25, 3.45, 2.55, C.background2);
   s.addText([
-    { text: 'Hợp đồng ký quỹ', options: { bold: true, color: C.text2, breakLine: true } },
+    { text: 'Hợp đồng hiện hành (v2.1)', options: { bold: true, color: C.text2, breakLine: true } },
     { text: '0xD0a1fed4…c297009c351', options: { fontFace: 'Courier New', breakLine: true } },
-    { text: 'Đã xác minh trên Etherscan', options: { color: C.accent1, breakLine: true } },
+    { text: 'Đã xác minh trên Etherscan. Giao dịch #1 chạy trên bản v2, phần bàn giao giống hệt.', options: { color: C.accent1, breakLine: true } },
     { text: ' ', options: { breakLine: true } },
     { text: 'Sau bàn giao', options: { bold: true, color: C.text2, breakLine: true } },
     { text: 'Owner duy nhất là người mua, không module, không guard; hợp đồng ký quỹ không giữ lại đồng nào.' },
   ], { x: 6.25, y: 1.4, w: 3.1, h: 2.3, fontSize: 12, color: C.text1, valign: 'top', margin: 0, isTextBox: true });
 }
 
-// ── 13. Demo ──
+// ── 11. Demo ──
 {
   const s = pres.addSlide({ masterName: 'DARK', sectionTitle: 'Kết quả' });
   n++;
   s.addText('DEMO', { x: M, y: 0.6, w: 9, h: 0.4, fontSize: 14, bold: true, color: C.accent5, charSpacing: 2, margin: 0, isTextBox: true });
   s.addText('nguyenminhtuyentdmu.github.io/websafeexchange', { x: M, y: 1.1, w: 9, h: 0.7, fontSize: 24, bold: true, color: C.background1, margin: 0, isTextBox: true, hyperlink: { url: 'https://nguyenminhtuyentdmu.github.io/websafeexchange/' } });
-  const demo = ['Niêm yết ví và đọc báo cáo của trợ lý', 'Nạp tiền: ví bị khóa', 'Hoàn tất: ví sạch, người mua là owner duy nhất', 'Tra cứu giao dịch và lịch sử theo địa chỉ'];
+  const demo = ['Niêm yết ví, trợ lý chỉ điều kiện chưa đạt', 'Người mua kiểm tra ví rồi nạp tiền: ví bị khóa', 'Hoàn tất: ví sạch, người mua là owner duy nhất', 'Người bán động vào ví sau khi nạp: bàn giao bị chặn, hoàn tiền'];
   demo.forEach((d, i) => {
     const y = 2.2 + i * 0.6;
     s.addText(String(i + 1), { shape: pres.shapes.OVAL, x: M, y, w: 0.42, h: 0.42, fill: { color: C.accent1 }, color: C.background1, fontSize: 14, bold: true, align: 'center', valign: 'middle', margin: 0, isTextBox: true });
     s.addText(d, { x: M + 0.6, y, w: 8, h: 0.42, fontSize: 16, color: C.background1, valign: 'middle', margin: 0, isTextBox: true });
   });
   s.addText('Mã nguồn: github.com/nguyenminhtuyenTDMU/websafeexchange', { x: M, y: 4.85, w: 9, h: 0.3, fontSize: 12, color: C.accent5, margin: 0, isTextBox: true });
-  s.addNotes('Chuyển sang trình duyệt có MetaMask ở mạng Sepolia. Nếu mạng chậm, dùng ảnh chụp trong báo cáo chương 4.');
+  s.addNotes('Chiếu video demo (khoảng 5 phút) hoặc chuyển sang trình duyệt có MetaMask ở mạng Sepolia. Nếu mạng chậm, dùng ảnh chụp trong báo cáo chương 4.');
 }
 
-// ── 14. Kết luận ──
+// ── 12. Kết luận ──
 pres.addSection({ title: 'Kết luận' });
 {
   const s = content('Kết luận', 'Kết luận',
     'Đạt đủ các mục tiêu đề cương. Hạn chế chính là quyền đã ủy thác ra ngoài ví, như allowance hay chữ ký đã lưu, không phát hiện được bằng cách đọc trạng thái ví; hệ thống chưa được kiểm toán độc lập. Hướng phát triển bám đề cương: hồ sơ uy tín, khu vực niêm yết, mở rộng loại tài sản và loại ví.');
   const cols = [
-    ['Đạt được', C.accent1, ['Hợp đồng ký quỹ bàn giao nguyên tử, không khóa quản trị', 'Kiến trúc hai trục, adapter cho Safe', '13 kịch bản tấn công có bằng chứng kiểm chứng', 'Dapp, trợ lý, tra cứu; chạy thật trên Sepolia']],
+    ['Đạt được', C.accent1, ['Hợp đồng ký quỹ bàn giao nguyên tử, không khóa quản trị', 'Kiến trúc hai trục, adapter cho Safe', '13 kịch bản tấn công có bằng chứng kiểm chứng', 'Dapp: trợ lý, tra cứu, kiểm tra ví; chạy thật trên Sepolia']],
     ['Hạn chế', C.accent2, ['Quyền đã ủy thác ra ngoài ví (allowance, chữ ký đã lưu)', 'Token rebase, thu phí khi chuyển', 'Giới hạn 10 owner, 20 tài sản', 'Chưa kiểm toán độc lập']],
     ['Hướng phát triển', C.accent6, ['Hồ sơ uy tín on-chain, khu vực niêm yết', 'Tài sản DeFi, quyền DAO; ví ERC-4337', 'Bàn giao đa mạng', 'Subgraph, WalletConnect, kiểm chứng hình thức']],
   ];
@@ -352,7 +330,7 @@ pres.addSection({ title: 'Kết luận' });
   });
 }
 
-// ── 15. Cảm ơn ──
+// ── 13. Cảm ơn ──
 {
   const s = pres.addSlide({ masterName: 'DARK', sectionTitle: 'Kết luận' });
   n++;
