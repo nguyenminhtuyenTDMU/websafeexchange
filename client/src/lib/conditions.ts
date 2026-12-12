@@ -4,7 +4,7 @@
 import type { Address } from "viem";
 import { formatEther } from "viem";
 import { CHECKERS, ESCROW, ZERO } from "./config";
-import type { AssetSpec, TradeData } from "./escrow";
+import type { AssetSpec, TradeData, WalletInspection } from "./escrow";
 
 export const BIT = {
   NOT_OFFICIAL_SAFE: 1n << 0n,
@@ -125,6 +125,49 @@ export function readinessChecks(t: TradeData): Check[] {
     },
     { key: "official", threat: "T7", label: "Ví chạy mã Safe chính thức", hint: TERMS.singleton, ok: true },
     ...assetChecks(t.assets, t.readinessAssetMask, "seller"),
+  ];
+}
+
+/**
+ * Kiểm tra ví độc lập (trước khi có giao dịch): các "cửa hậu" mà người bán có thể cài vào ví.
+ * Owner và ngưỡng ký không được chấm ở đây vì hợp đồng luôn thay toàn bộ khi bàn giao (T1, T2).
+ */
+export function walletChecks(r: WalletInspection): Check[] {
+  if (!r.supported || !r.safe) {
+    return [{
+      key: "official", threat: "T7", label: "Ví chạy mã Safe chính thức", hint: TERMS.singleton, ok: false,
+      cause: "Địa chỉ này không phải ví Safe chạy singleton chính thức (hoặc không phải ví Safe). Không thể kiểm chứng, không nên mua.",
+    }];
+  }
+  const m = r.mask;
+  const s = r.safe;
+  const has = (b: bigint) => (m & b) !== 0n;
+  const others = s.modules.filter((x) => x.toLowerCase() !== ESCROW.toLowerCase());
+  const SELLER = "Người bán cần làm trước khi niêm yết: ";
+  return [
+    { key: "official", threat: "T7", label: "Ví chạy mã Safe chính thức", hint: TERMS.singleton, ok: true },
+    {
+      key: "modules", threat: "T3", label: "Không có module lạ", hint: TERMS.module, ok: !has(BIT.MODULES_ENABLED),
+      detail: others.length ? `Module lạ: ${others.map(short).join(", ")}` : undefined,
+      fix: [{ text: SELLER + "trong app.safe.global → Settings → Setup → Modules, gỡ từng module lạ." }],
+    },
+    {
+      key: "guard", threat: "T4", label: "Không có guard", hint: TERMS.guard, ok: !has(BIT.GUARD_SET),
+      detail: s.guard !== ZERO ? `Guard hiện tại: ${short(s.guard)}` : undefined,
+      fix: [{ text: SELLER + "gọi setGuard với tham số bằng địa chỉ 0:", copy: ZERO }],
+    },
+    {
+      key: "moduleGuard", threat: "T4b", label: "Không có module guard", hint: TERMS.moduleGuard, ok: !has(BIT.MODULE_GUARD_SET),
+      detail: s.moduleGuard !== ZERO ? `Module guard hiện tại: ${short(s.moduleGuard)}` : undefined,
+      fix: [{ text: SELLER + "gọi setModuleGuard với tham số bằng địa chỉ 0:", copy: ZERO }],
+    },
+    {
+      key: "fallback", threat: "T5", label: "Đọc được fallback handler", hint: TERMS.fallback, ok: !has(BIT.FALLBACK_HANDLER),
+      detail: s.fallbackHandler === ZERO
+        ? "Ví không dùng fallback handler."
+        : `Handler ${short(s.fallbackHandler)} sẽ được ghi vào điều kiện giao dịch. Mở địa chỉ này trên Etherscan để chắc đó là CompatibilityFallbackHandler chính thức của Safe.`,
+      cause: "Không đọc được ô lưu fallback handler của ví.",
+    },
   ];
 }
 

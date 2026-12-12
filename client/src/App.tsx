@@ -13,6 +13,7 @@ import SellPage from "@/pages/sell";
 import TradesPage from "@/pages/trades";
 import TradePage from "@/pages/trade";
 import HistoryPage from "@/pages/history";
+import CheckPage from "@/pages/check";
 import NotFound from "@/pages/not-found";
 import { lazy, Suspense } from "react";
 
@@ -41,6 +42,8 @@ export default function App() {
                   <Route path="/trade/:id" component={TradePage} />
                   <Route path="/history" component={HistoryPage} />
                   <Route path="/history/:address" component={HistoryPage} />
+                  <Route path="/check" component={CheckPage} />
+                  <Route path="/check/:address" component={CheckPage} />
                   {Preview && <Route path="/__preview/:state">{(p) => <Suspense fallback={null}><Preview params={p as { state: string }} /></Suspense>}</Route>}
                   <Route component={NotFound} />
                 </Switch>

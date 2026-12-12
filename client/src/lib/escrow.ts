@@ -54,6 +54,27 @@ export async function readSafe(client: PublicClient, wallet: Address) {
 }
 export type SafeState = Awaited<ReturnType<typeof readSafe>>;
 
+/**
+ * Kiểm tra một ví Safe bất kỳ, không cần giao dịch: dùng chính hàm `checkReadiness` của bộ xác minh trên chuỗi,
+ * nên kết luận trùng với điều hợp đồng sẽ kiểm tra khi niêm yết và nạp tiền.
+ * Fallback handler được truyền là handler hiện tại của ví: hợp đồng không tự phán handler nào là hợp lệ mà
+ * ghi đúng handler đó vào điều kiện giao dịch, nên ở đây chỉ báo lỗi khi không đọc được handler.
+ */
+export async function inspectWallet(client: PublicClient, wallet: Address) {
+  const verifier = await client.readContract({ ...esc, functionName: "verifierAt", args: [0n] });
+  const [supported, activeTrade] = await Promise.all([
+    client.readContract({ address: verifier, abi: verifierAbi, functionName: "isSupportedWallet", args: [wallet] }),
+    client.readContract({ ...esc, functionName: "activeTradeOf", args: [wallet] }),
+  ]);
+  if (!supported) return { wallet, supported, activeTrade, safe: null, mask: 0n };
+  const safe = await readSafe(client, wallet);
+  const mask = await client.readContract({
+    address: verifier, abi: verifierAbi, functionName: "checkReadiness", args: [wallet, ESCROW, safe.fallbackHandler],
+  });
+  return { wallet, supported, activeTrade, safe, mask };
+}
+export type WalletInspection = Awaited<ReturnType<typeof inspectWallet>>;
+
 /** Toàn bộ dữ liệu một giao dịch cần cho màn hình chi tiết và trợ lý. */
 export async function readTrade(client: PublicClient, id: bigint, me?: Address) {
   const t = await client.readContract({ ...esc, functionName: "trades", args: [id] });

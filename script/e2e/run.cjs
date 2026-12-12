@@ -148,6 +148,12 @@ async function enableModuleAsSeller() {
     await buyer.getByText("#1").waitFor();
     await shot(buyer, "tra-cuu-lich-su");
 
+    console.log("Kiểm tra ví sau bàn giao");
+    await buyer.goto(`${APP}/?noguide#/check/${state.safe}`);
+    await buyer.getByText("Ví sạch").waitFor();
+    await buyer.getByText("Owner hiện tại").waitFor();
+    await shot(buyer, "kiem-tra-vi");
+
     // Đối chiếu trên chuỗi
     const provider = new ethers.JsonRpcProvider(RPC);
     const owners = await new ethers.Contract(state.safe, ["function getOwners() view returns (address[])"], provider).getOwners();

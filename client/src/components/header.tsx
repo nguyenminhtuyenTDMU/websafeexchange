@@ -10,6 +10,7 @@ import { CHAIN } from "@/lib/config";
 
 const navItems = [
   { href: "/trades", label: "Giao dịch" },
+  { href: "/check", label: "Kiểm tra ví" },
   { href: "/sell", label: "Niêm yết ví" },
   { href: "/history", label: "Tra cứu lịch sử" },
 ];

@@ -61,6 +61,8 @@ EIP-1193), chuyển ví sang mạng Sepolia. Cần một ít Sepolia ETH để t
 
 Màn hình **Giao dịch** và **Tra cứu lịch sử** cho xem mọi giao dịch và lịch sử theo địa chỉ mà không cần kết nối ví.
 
+Màn hình **Kiểm tra ví** đọc một ví Safe bất kỳ và báo ví có module lạ, guard, module guard hay không, bằng chính hàm `checkReadiness` của bộ xác minh trên chuỗi; người mua dùng để xem trước ví đang được rao bán.
+
 ## Chạy trên máy
 
 | Lệnh | Việc làm |
