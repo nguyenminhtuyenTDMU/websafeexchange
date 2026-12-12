@@ -5,7 +5,7 @@ Người mua nạp tiền vào hợp đồng ký quỹ; hợp đồng tự đổ
 "bàn giao sạch" (không còn owner cũ, module, guard, fallback handler lạ, tài sản còn đủ) rồi mới ghi có tiền
 cho người bán. Mọi bước nằm trong một giao dịch: một điều kiện sai thì toàn bộ bị hoàn tác.
 
-Đồ án tốt nghiệp, Trường Đại học Thủ Dầu Một. Tác giả: Nguyễn Minh Tuyền. GVHD: Hồ Đắc Hưng.
+Đồ án tốt nghiệp, Trường Đại học Thủ Dầu Một. Tác giả: Nguyễn Minh Tuyền. GVHD: ThS. Hồ Đắc Hưng.
 
 - **Dapp:** https://nguyenminhtuyentdmu.github.io/websafeexchange/ (mạng Sepolia)
 - **Hợp đồng ký quỹ:** [`0xD0a1fed458bDA47758137EC06aa72c297009c351`](https://sepolia.etherscan.io/address/0xD0a1fed458bDA47758137EC06aa72c297009c351#code)

@@ -3,7 +3,7 @@
 
 const front = {
   camDoan: [
-    'Tôi xin cam đoan báo cáo tốt nghiệp "Xây dựng hệ thống chuyển giao quyền kiểm soát ví đa chữ ký CleanHandover" là kết quả thực hiện của bản thân dưới sự hướng dẫn của ThS. Hồ Đắc Hưng [kiểm tra lại học hàm, học vị của thầy].',
+    'Tôi xin cam đoan báo cáo tốt nghiệp "Xây dựng hệ thống chuyển giao quyền kiểm soát ví đa chữ ký CleanHandover" là kết quả thực hiện của bản thân dưới sự hướng dẫn của ThS. Hồ Đắc Hưng.',
     'Các số liệu, kết quả kiểm thử và kết quả triển khai trình bày trong báo cáo do tôi trực tiếp thực hiện, theo dõi và thu thập một cách trung thực. Mã nguồn hợp đồng đã được công khai và xác minh trên Etherscan, mọi giao dịch nêu trong báo cáo đều có thể tra cứu trên mạng thử nghiệm Sepolia. Các tài liệu tham khảo được trích dẫn đầy đủ, không sao chép tài liệu nào mà không ghi nguồn.',
     'Nếu có gì sai, tôi xin hoàn toàn chịu trách nhiệm.',
   ],

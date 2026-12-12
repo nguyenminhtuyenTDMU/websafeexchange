@@ -80,7 +80,7 @@ pres.addSection({ title: 'Mở đầu' });
   s.addText('Xây dựng hệ thống chuyển giao quyền kiểm soát ví đa chữ ký CleanHandover', { x: M, y: 1.5, w: 8.6, h: 1.5, fontSize: 32, bold: true, color: C.background1, valign: 'top', margin: 0, isTextBox: true });
   s.addText([
     { text: 'Sinh viên: ', options: { color: C.accent5 } }, { text: 'Nguyễn Minh Tuyền · 2124801040049 · D21HTTT01', options: { breakLine: true } },
-    { text: 'Giảng viên hướng dẫn: ', options: { color: C.accent5 } }, { text: 'Hồ Đắc Hưng' },
+    { text: 'Giảng viên hướng dẫn: ', options: { color: C.accent5 } }, { text: 'ThS. Hồ Đắc Hưng' },
   ], { x: M, y: 3.7, w: 9, h: 0.75, fontSize: 15, color: C.background1, margin: 0, paraSpaceAfter: 4, isTextBox: true });
   s.addText('Bình Dương, 2026', { x: M, y: 4.85, w: 4, h: 0.3, fontSize: 11, color: C.accent5, margin: 0, isTextBox: true });
   s.addNotes('Kính chào hội đồng. Em là Nguyễn Minh Tuyền, lớp D21HTTT01. Đề tài của em là xây dựng hệ thống CleanHandover: chuyển giao quyền kiểm soát một ví đa chữ ký Safe giữa người bán và người mua mà không cần bên trung gian.');

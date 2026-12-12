@@ -184,7 +184,7 @@ const coverPage = () => [
   info('Lớp', 'D21HTTT01'),
   info('Khóa', '2021 – 2026'),
   info('Ngành', 'Hệ thống thông tin'),
-  info('Giảng viên hướng dẫn', '[học vị] Hồ Đắc Hưng'),
+  info('Giảng viên hướng dẫn', 'ThS. Hồ Đắc Hưng'),
   new Paragraph({ spacing: { before: 1200 }, children: [] }),
   center('Thành phố Hồ Chí Minh, tháng 12/2026', { bold: true }),
 ];
