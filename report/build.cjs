@@ -165,7 +165,7 @@ function jpgSize(buf) {
 }
 const LOGO = fs.readFileSync(path.join(__dirname, 'assets', 'logo-tdmu.jpg'));
 const logoSize = jpgSize(LOGO);
-const info = (label, value) => new Paragraph({ indent: { left: CM(4.5) }, spacing: { before: 40, after: 40 }, children: [
+const info = (label, value) => new Paragraph({ indent: { left: CM(1.5) }, spacing: { before: 40, after: 40 }, children: [
   new TextRun({ text: `${label}: `, bold: true }), new TextRun({ text: value, bold: true })] });
 const coverPage = () => [
   center('TRƯỜNG ĐẠI HỌC THỦ DẦU MỘT', { bold: true }),
@@ -184,6 +184,7 @@ const coverPage = () => [
   info('Lớp', 'D21HTTT01'),
   info('Khóa', '2021 – 2026'),
   info('Ngành', 'Hệ thống thông tin'),
+  info('Chương trình đào tạo', 'Kỹ thuật phần mềm & Hệ thống thông tin'),
   info('Giảng viên hướng dẫn', 'ThS. Hồ Đắc Hưng'),
   new Paragraph({ spacing: { before: 1200 }, children: [] }),
   center('Thành phố Hồ Chí Minh, tháng 12/2026', { bold: true }),
