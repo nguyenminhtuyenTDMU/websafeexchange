@@ -1,7 +1,7 @@
 import type { Address, Hex, PublicClient } from "viem";
 import { getAbiItem, keccak256, toHex, hexToBigInt } from "viem";
 import { escrowAbi, verifierAbi } from "./abi";
-import { ESCROW, ESCROW_DEPLOY_BLOCK, ZERO } from "./config";
+import { CHAIN, ESCROW, ESCROW_DEPLOY_BLOCK, ZERO } from "./config";
 
 export const STATUS = ["NONE", "OPEN", "FUNDED", "COMPLETED", "CANCELLED"] as const;
 export type StatusName = (typeof STATUS)[number];
@@ -95,19 +95,81 @@ const EV = {
   withdrawn: getAbiItem({ abi: escrowAbi, name: "Withdrawn" }),
 };
 
-/** eth_getLogs cả dải; nếu RPC từ chối dải dài thì chia nhỏ. */
+/** eth_getLogs cả dải; nếu RPC từ chối dải dài thì chia nhỏ (chỉ xảy ra ở lần quét đầu tiên). */
 async function getLogsChunked(client: PublicClient, fromBlock: bigint, toBlock: bigint) {
+  const query = (from: bigint, to: bigint) =>
+    client.getLogs({ address: ESCROW, events: Object.values(EV), fromBlock: from, toBlock: to });
   try {
-    return await client.getLogs({ address: ESCROW, events: Object.values(EV), fromBlock, toBlock });
+    return await query(fromBlock, toBlock);
   } catch {
     const STEP = 9_000n;
-    const all = [];
+    const all: Awaited<ReturnType<typeof query>> = [];
     for (let from = fromBlock; from <= toBlock; from += STEP + 1n) {
       const to = from + STEP > toBlock ? toBlock : from + STEP;
-      all.push(...(await client.getLogs({ address: ESCROW, events: Object.values(EV), fromBlock: from, toBlock: to })));
+      all.push(...(await query(from, to)));
     }
     return all;
   }
+}
+
+// ───────── Bộ đệm log: chỉ quét phần block mới (indexer thu nhỏ chạy trong trình duyệt) ─────────
+//
+// Trước đây mỗi lần làm mới (12 giây) đều quét lại từ block triển khai đến block mới nhất.
+// Nay log đã quét được giữ lại; lần sau chỉ hỏi RPC từ block kế tiếp trở đi.
+// Chỉ log đã đủ CONFIRMED block xác nhận mới được lưu, phần mới hơn luôn được quét lại
+// để một lần reorg ngắn trên Sepolia không làm bộ đệm sai lệch.
+
+type RawLog = Awaited<ReturnType<typeof getLogsChunked>>[number];
+type Slim<T> = T extends unknown ? Pick<T, Extract<keyof T, "eventName" | "args" | "blockNumber" | "transactionHash">> : never;
+type ScanLog = Slim<RawLog>;
+type LogCache = { scannedTo: bigint; logs: ScanLog[] };
+
+const CONFIRMED = 12n;
+const PERSIST = CHAIN.id !== 31337; // node Hardhat local bị reset liên tục nên chỉ giữ trong bộ nhớ
+const CACHE_KEY = `cleanhandover:logs:v1:${CHAIN.id}:${ESCROW.toLowerCase()}`;
+let memCache: LogCache | null = null;
+
+const slim = (l: RawLog) =>
+  ({ eventName: l.eventName, args: l.args, blockNumber: l.blockNumber, transactionHash: l.transactionHash }) as ScanLog;
+
+function loadCache(): LogCache | null {
+  if (!PERSIST) return null;
+  try {
+    const raw = localStorage.getItem(CACHE_KEY);
+    if (!raw) return null;
+    // JSON không có bigint: lưu dưới dạng {"$n":"123"} rồi đổi lại khi đọc
+    return JSON.parse(raw, (_, v) => (v && typeof v === "object" && typeof v.$n === "string" ? BigInt(v.$n) : v));
+  } catch {
+    return null;
+  }
+}
+
+function saveCache(c: LogCache) {
+  if (!PERSIST) return;
+  try {
+    localStorage.setItem(CACHE_KEY, JSON.stringify(c, (_, v) => (typeof v === "bigint" ? { $n: v.toString() } : v)));
+  } catch {
+    // hết dung lượng hoặc trình duyệt chặn: vẫn chạy được với bộ đệm trong bộ nhớ
+  }
+}
+
+/** Log của hợp đồng từ lúc triển khai đến `latest`, chỉ gọi RPC cho phần chưa có trong bộ đệm. */
+async function getAllLogs(client: PublicClient, latest: bigint): Promise<ScanLog[]> {
+  let cache = memCache ?? loadCache();
+  // chưa có bộ đệm, hoặc chain bị reset (block mới nhất nhỏ hơn chỗ đã quét): quét lại từ đầu
+  if (!cache || cache.scannedTo > latest) cache = { scannedTo: ESCROW_DEPLOY_BLOCK - 1n, logs: [] };
+
+  const fresh = cache.scannedTo < latest ? (await getLogsChunked(client, cache.scannedTo + 1n, latest)).map(slim) : [];
+
+  const stableTo = latest > CONFIRMED ? latest - CONFIRMED : 0n;
+  if (stableTo > cache.scannedTo) {
+    const next = { scannedTo: stableTo, logs: [...cache.logs, ...fresh.filter((l) => l.blockNumber! <= stableTo)] };
+    saveCache(next);
+    memCache = next;
+  } else {
+    memCache = cache;
+  }
+  return [...cache.logs, ...fresh];
 }
 
 export type TradeSummary = {
@@ -119,7 +181,7 @@ export type Withdrawal = { account: Address; amount: bigint; block: bigint; tx: 
 
 export async function scanEvents(client: PublicClient) {
   const latest = await client.getBlockNumber({ cacheTime: 0 }); // không dùng số block lưu tạm, kẻo sót sự kiện vừa xảy ra
-  const logs = await getLogsChunked(client, ESCROW_DEPLOY_BLOCK, latest);
+  const logs = await getAllLogs(client, latest);
   const trades = new Map<bigint, TradeSummary>();
   const withdrawals: Withdrawal[] = [];
   for (const log of logs) {
