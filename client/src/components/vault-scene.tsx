@@ -108,10 +108,10 @@ function Vault({ stage, still }: { stage: Stage; still: boolean }) {
 
         {/* kết luận của két: tên trạng thái, không chỉ dựa vào màu */}
         <group position={[0, -1.62, 0.6]}>
-          <Tag tone="bad" stamp show={stage === 0}><TriangleAlert size={14} aria-hidden />2 cửa hậu</Tag>
+          <Tag tone="bad" stamp show={stage === 0}><TriangleAlert size={14} aria-hidden />2 backdoors</Tag>
         </group>
         <group position={[0, -1.62, 0.6]}>
-          <Tag tone="good" stamp show={stage === 3}><CircleCheck size={14} aria-hidden />VÍ SẠCH</Tag>
+          <Tag tone="good" stamp show={stage === 3}><CircleCheck size={14} aria-hidden />CLEAN WALLET</Tag>
         </group>
 
         {/* lõi: trạng thái của ví */}
@@ -142,19 +142,19 @@ function Vault({ stage, still }: { stage: Stage; still: boolean }) {
         {/* module lạ: cửa hậu gắn bên hông */}
         <group ref={foreign}>
           <RoundedBox args={[0.42, 0.42, 0.42]} radius={0.06}><meshStandardMaterial color="#9f1239" metalness={0.4} roughness={0.35} /></RoundedBox>
-          <group position={[-0.1, 0.45, 0]}><Tag tone="bad" show={stage === 0}>Module lạ</Tag></group>
+          <group position={[-0.1, 0.45, 0]}><Tag tone="bad" show={stage === 0}>Foreign module</Tag></group>
         </group>
 
         {/* hợp đồng ký quỹ: module duy nhất trong lúc giao dịch */}
         <group ref={escrow}>
           <RoundedBox args={[1.0, 0.2, 1.0]} radius={0.06}><meshPhysicalMaterial color="#2563eb" metalness={0.2} roughness={0.15} clearcoat={1} transmission={0.25} /></RoundedBox>
-          <group position={[-1.05, 0.02, 0]}><Tag tone="blue" show={stage === 1 || stage === 2}>Hợp đồng ký quỹ</Tag></group>
+          <group position={[-1.05, 0.02, 0]}><Tag tone="blue" show={stage === 1 || stage === 2}>Escrow contract</Tag></group>
         </group>
 
         {/* tiền của người mua */}
         <group ref={coin}>
           <mesh rotation={[0, 0, 0]}><octahedronGeometry args={[0.24, 0]} /><meshStandardMaterial color="#6366f1" metalness={0.7} roughness={0.2} emissive="#4338ca" emissiveIntensity={0.5} /></mesh>
-          <group position={[0.75, 0.12, 0]}><Tag tone="blue" show={stage === 2}>Tiền người mua</Tag></group>
+          <group position={[0.75, 0.12, 0]}><Tag tone="blue" show={stage === 2}>Buyer's payment</Tag></group>
         </group>
       </Float>
 
@@ -163,7 +163,7 @@ function Vault({ stage, still }: { stage: Stage; still: boolean }) {
         <group ref={orbit}>
           <group position={[2.0, 0.55, 0]} rotation={[0, 0, 0.3]}>
             <Key color="#b45309" />
-            <group position={[0.35, -0.5, 0]}><Tag show={stage !== 3}>Chìa người bán</Tag></group>
+            <group position={[0.35, -0.5, 0]}><Tag show={stage !== 3}>Seller keys</Tag></group>
           </group>
           <group position={[-1.7, -0.7, 1.0]} rotation={[0, 0.6, -0.2]}><Key color="#b45309" /></group>
         </group>
@@ -172,7 +172,7 @@ function Vault({ stage, still }: { stage: Stage; still: boolean }) {
       {/* chìa của người mua */}
       <group ref={buyerKey}>
         <group rotation={[0, Math.PI / 2, 0]}><Key color="#1d4ed8" /></group>
-        <group position={[0, -0.5, 0]}><Tag tone={stage === 3 ? "good" : "neutral"}>{stage === 3 ? "Người mua là owner duy nhất" : "Chìa người mua"}</Tag></group>
+        <group position={[0, -0.5, 0]}><Tag tone={stage === 3 ? "good" : "neutral"}>{stage === 3 ? "Buyer is the only owner" : "Buyer key"}</Tag></group>
       </group>
     </group>
   );

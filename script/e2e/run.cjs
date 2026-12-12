@@ -159,7 +159,7 @@ async function enableModuleAsSeller() {
 
     console.log("Trang giới thiệu");
     await buyer.goto(`${APP}/?noguide&stage=0#/`);
-    await buyer.getByText("Module lạ").waitFor();
+    await buyer.getByText("Foreign module").waitFor();
     await buyer.waitForTimeout(2500);
     await shot(buyer, "gioi-thieu");
 

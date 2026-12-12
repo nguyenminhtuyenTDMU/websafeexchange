@@ -210,7 +210,7 @@ components:
 
 **Creative North Star: "The Glass Vault in a White Lab"**
 
-CleanHandover is a cool white laboratory where a wallet handover is something you watch happen to an object. The ground is a pale blue-white (lab-white) with a faint 44px measuring grid that fades out toward the edges, and five large blurred light fields drift slowly behind everything. On that ground sit frosted blue glass panels: translucent, blurred, lit from a white top rim. The one object with real depth is a 3D glass safe on the intro page, which sheds the seller's keys and two backdoors, takes the buyer's key and turns its rim green under a solid "VÍ SẠCH" stamp.
+CleanHandover is a cool white laboratory where a wallet handover is something you watch happen to an object. The ground is a pale blue-white (lab-white) with a faint 44px measuring grid that fades out toward the edges, and five large blurred light fields drift slowly behind everything. On that ground sit frosted blue glass panels: translucent, blurred, lit from a white top rim. The one object with real depth is a 3D glass safe on the intro page, which sheds the seller's keys and two backdoors, takes the buyer's key and turns its rim green under a solid "CLEAN WALLET" stamp.
 
 The working screens (trade, check, sell, history) carry the same material with less spectacle: a light glass header band, a deep blue glass band across the top of a trade, an audit report and a terms ledger in glass. Cobalt is the only action colour. Everything that states a verdict or a lifecycle state is opaque, named in words and carries an icon, so the glass never makes truth hard to read.
 
@@ -236,8 +236,8 @@ A cool blue-white palette: one cobalt action colour, a deep cobalt glass band, a
 - **Signal Mint** (signal): the live-chain dot, the connected-wallet dot, the text selection wash at 35%, the pass-verdict pill at 30% and the clean seal halo at 25%. It is a highlight, never text.
 
 ### Tertiary: verdict and lifecycle states
-- **Verdict Green** (success): clean results. The "VÍ SẠCH" stamp fill, the clean seal, the word "sạch" in the hero headline.
-- **Backdoor Red** (destructive): failures, blocked handovers, the "2 cửa hậu" stamp, destructive confirms.
+- **Verdict Green** (success): clean results. The "CLEAN WALLET" stamp fill, the clean seal, the word "sạch" in the hero headline.
+- **Backdoor Red** (destructive): failures, blocked handovers, the "2 backdoors" stamp, destructive confirms.
 - **Caution Amber** (warning): wrong-network banner.
 - **Info Sky** (info): informational notes.
 - Lifecycle states, used for the status dot, the status pill fill, the intro rail bars and the trade state bands at 10%:
@@ -265,7 +265,7 @@ The 3D vault uses its own lit palette, indexed by stage 0..3. **Rim** (scene-rim
 
 **The Opaque Verdict Rule.** Verdict and lifecycle colours stay opaque or flat-tinted. A stamp, pill, seal or status pill is never frosted glass and never takes backdrop blur.
 
-**The Named State Rule.** No state is carried by colour alone. Every verdict pill, stamp, seal, rail step and state band pairs its colour with an icon and a word (ĐẠT, CHƯA ĐẠT, HỢP ĐỒNG LÀM, VÍ SẠCH, 2 cửa hậu, Bị khóa, Đã hủy).
+**The Named State Rule.** No state is carried by colour alone. Every verdict pill, stamp, seal, rail step and state band pairs its colour with an icon and a word (ĐẠT, CHƯA ĐẠT, HỢP ĐỒNG LÀM, Ví sạch, Bị khóa, Đã hủy; in the 3D scene CLEAN WALLET and 2 backdoors).
 
 ## Typography
 
@@ -374,9 +374,9 @@ A ruled list. The header pairs the report title and a pass count with a seal. Fa
 ### Vault Scene (signature)
 A transparent WebGL canvas (fov 34, camera z 8.2, pulled back on narrow screens) showing a glass safe: a rounded cube in transmission glass (thickness 0.9, IOR 1.35, chromatic aberration 0.02, tint #eef4ff, attenuation #a9c8ff at 3.2, refracting a #f1f6ff background), a stage-coloured rim shell, an emissive core with a cobalt wireframe cage, a chrome door ring and a dial with six navy spokes that turns 270° once funded. Around it: a rose guard ring and a crimson foreign module (stage 0), a clear-coated cobalt escrow slab (stages 1–2), a violet coin (stage 2), two bronze seller keys orbiting until stage 3, and a cobalt buyer key that docks in the door at stage 3. A sky frost layer at 22% appears while funded.
 
-Labels are glass vault tags (fully round, glass tint at 78%, 10px blur, 12px semibold, a 6px dot whose colour is the tone): neutral "Chìa người bán", "Chìa người mua"; bad "Guard", "Module lạ"; blue "Hợp đồng ký quỹ", "Tiền người mua"; good "Người mua là owner duy nhất". Two stamps are solid fills in Saira: red "2 cửa hậu" with a warning triangle at stage 0, green "VÍ SẠCH" with a circle-check at stage 3. A tag is shown only while its claim is true for the current stage; it fades over 450ms.
+Labels are glass vault tags (fully round, glass tint at 78%, 10px blur, 12px semibold, a 6px dot whose colour is the tone): labels inside the 3D scene are in English: neutral "Seller keys", "Buyer key"; bad "Guard", "Foreign module"; blue "Escrow contract", "Buyer's payment"; good "Buyer is the only owner". Two stamps are solid fills in Saira: red "2 backdoors" with a warning triangle at stage 0, green "CLEAN WALLET" with a circle-check at stage 3. A tag is shown only while its claim is true for the current stage; it fades over 450ms.
 
-**Motion.** The scene advances one stage every 3.6s (0 → 1 → 2 → 3 → 0). Objects ease toward their stage targets with exponential damping (rate 3.2); rim and core colours lerp at rate 3. The whole safe sways gently (±0.32 rad), floats, and the seller keys orbit at 0.6 rad/s. `?stage=0..3` in the URL pins the scene and the rail to one stage with no loop, for screenshots and video. Under prefers-reduced-motion the scene rests at stage 3 (the clean "VÍ SẠCH" state) with no loop, no sway, no float, no orbit, and the lab fields stop drifting. Without WebGL, a flat glass tile with the brand mark tinted in the current stage colour stands in.
+**Motion.** The scene advances one stage every 3.6s (0 → 1 → 2 → 3 → 0). Objects ease toward their stage targets with exponential damping (rate 3.2); rim and core colours lerp at rate 3. The whole safe sways gently (±0.32 rad), floats, and the seller keys orbit at 0.6 rad/s. `?stage=0..3` in the URL pins the scene and the rail to one stage with no loop, for screenshots and video. Under prefers-reduced-motion the scene rests at stage 3 (the clean "CLEAN WALLET" state) with no loop, no sway, no float, no orbit, and the lab fields stop drifting. Without WebGL, a flat glass tile with the brand mark tinted in the current stage colour stands in.
 
 ### Lab Backdrop
 Fixed behind the page: lab-white ground, a 44px cobalt grid at 6% masked by an ellipse centred high on the page, and five fully round light fields (sky and periwinkle blues, 24–52vw, 70px blur, 40–55% opacity, 28% in dark) drifting 6vw / 4vh with a 12% scale over 26–38s, ease-in-out, alternating.
