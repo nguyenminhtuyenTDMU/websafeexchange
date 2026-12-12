@@ -189,10 +189,21 @@ function FitCamera() {
   return null;
 }
 
-export default function VaultScene({ stage, still }: { stage: Stage; still: boolean }) {
+/** Báo cho trang biết cảnh đã vẽ xong vài khung hình đầu (shader đã biên dịch) để thay ảnh giữ chỗ. */
+function Ready({ onReady }: { onReady?: () => void }) {
+  const frames = useRef(0);
+  useFrame(() => {
+    if (frames.current < 0) return;
+    if (++frames.current >= 3) { frames.current = -1; onReady?.(); }
+  });
+  return null;
+}
+
+/** active = false: trang chủ đang bị ẩn, ngừng vẽ nhưng giữ nguyên ngữ cảnh WebGL để quay lại hiện ngay. */
+export default function VaultScene({ stage, still, active = true, onReady }: { stage: Stage; still: boolean; active?: boolean; onReady?: () => void }) {
   return (
     <Canvas dpr={[1, 1.75]} camera={{ position: [0, 0.4, 8.2], fov: 34 }} gl={{ antialias: true, alpha: true }}
-      aria-hidden>
+      frameloop={active ? "always" : "never"} aria-hidden>
       <ambientLight intensity={0.7} />
       <directionalLight position={[4, 6, 5]} intensity={1.8} />
       <directionalLight position={[-5, -2, -4]} intensity={0.6} color="#93c5fd" />
@@ -202,6 +213,7 @@ export default function VaultScene({ stage, still }: { stage: Stage; still: bool
         <Lightformer form="rect" intensity={2} position={[5, 1, -2]} rotation-y={-Math.PI / 2} scale={[6, 3, 1]} />
         <Lightformer form="ring" intensity={1.5} color="#e0f2fe" position={[0, 0, -6]} scale={4} />
       </Environment>
+      <Ready onReady={onReady} />
       <FitCamera />
       <Vault stage={stage} still={still} />
     </Canvas>

@@ -9,7 +9,8 @@ import { CHAIN, ESCROW, LOCAL, explorerAddress } from "@/lib/config";
 import { eth } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { Stage } from "@/components/vault-scene";
-import { Mark } from "@/components/header";
+import poster0 from "@/assets/vault-stage0.webp";
+import poster3 from "@/assets/vault-stage3.webp";
 
 // Cảnh 3D chỉ tải ở trang này, các màn làm việc không phải tải three.js
 const VaultScene = lazy(() => import("@/components/vault-scene"));
@@ -68,32 +69,22 @@ function hasWebGL() {
   try { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch { return false; }
 }
 
-/** Khi không có WebGL hoặc cảnh đang tải: két phẳng, vẫn nói đúng trạng thái. */
-function SceneFallback({ stage }: { stage: Stage }) {
-  return (
-    <div className="flex h-full items-center justify-center">
-      <div className="glass flex h-48 w-48 items-center justify-center rounded-3xl border">
-        <Mark className={cn("h-20 w-20", LIFECYCLE[stage].text)} />
-      </div>
-    </div>
-  );
-}
 
 /** Bốn bước, đồng bộ với cảnh 3D; bấm một bước để xem lại bước đó. */
 // ?stage=0..3 giữ cảnh đứng ở một bước (dùng khi chụp ảnh cho báo cáo và video)
 const PINNED = (() => { const v = new URLSearchParams(window.location.search).get("stage"); return v && /^[0-3]$/.test(v) ? (Number(v) as Stage) : null; })();
 
-function useStage(still: boolean) {
+function useStage(still: boolean, running: boolean) {
   const [stage, setStage] = useState<Stage>(PINNED ?? (still ? 3 : 0));
   const pausedUntil = useRef(0);
   useEffect(() => {
-    if (still || PINNED !== null) return;
+    if (still || PINNED !== null || !running) return;
     const id = window.setInterval(() => {
       if (Date.now() < pausedUntil.current) return;
       setStage((s) => ((s + 1) % 4) as Stage);
     }, STEP_MS);
     return () => window.clearInterval(id);
-  }, [still]);
+  }, [still, running]);
   const pick = (s: Stage) => { pausedUntil.current = Date.now() + 9000; setStage(s); };
   return [stage, pick] as const;
 }
@@ -128,13 +119,17 @@ function StageRail({ stage, onPick }: { stage: Stage; onPick: (s: Stage) => void
   );
 }
 
-export default function Home() {
+/** active = false khi người dùng đang ở trang khác: trang chủ được giữ lại (ẩn) để cảnh 3D không phải dựng lại. */
+export default function Home({ active = true }: { active?: boolean }) {
   const [, navigate] = useLocation();
   const [id, setId] = useState("");
   const valid = /^\d+$/.test(id);
   const [still] = useState(() => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false);
   const [gl] = useState(hasWebGL);
-  const [stage, pick] = useStage(still);
+  const [ready, setReady] = useState(false);
+  const [stage, pick] = useStage(still, active && ready);
+  // ảnh giữ chỗ: chụp sẵn từ chính cảnh 3D, hiện ngay và mờ dần khi cảnh đã vẽ xong; cũng là phương án khi không có WebGL
+  const [poster] = useState(() => (stage === 3 ? poster3 : poster0));
 
   return (
     <div className="mx-auto max-w-7xl px-4">
@@ -164,13 +159,18 @@ export default function Home() {
 
         <div className="order-first lg:order-none lg:col-span-7">
           <div className="relative h-[300px] sm:h-[clamp(340px,56vh,600px)]">
-            {gl ? (
-              <SceneBoundary fallback={<SceneFallback stage={stage} />}>
-                <Suspense fallback={<SceneFallback stage={stage} />}>
-                  <VaultScene stage={stage} still={still} />
-                </Suspense>
-              </SceneBoundary>
-            ) : <SceneFallback stage={stage} />}
+            <img src={poster} alt="" aria-hidden decoding="async" {...{ fetchpriority: "high" }}
+              className={cn("pointer-events-none absolute inset-0 h-full w-full select-none object-contain transition-opacity duration-500 ease-out",
+                ready ? "opacity-0" : "opacity-100")} />
+            {gl && (
+              <div data-vault-canvas className={cn("absolute inset-0 transition-opacity duration-700 ease-out", ready ? "opacity-100" : "opacity-0")}>
+                <SceneBoundary fallback={null}>
+                  <Suspense fallback={null}>
+                    <VaultScene stage={stage} still={still} active={active} onReady={() => setReady(true)} />
+                  </Suspense>
+                </SceneBoundary>
+              </div>
+            )}
           </div>
           <StageRail stage={stage} onPick={pick} />
         </div>

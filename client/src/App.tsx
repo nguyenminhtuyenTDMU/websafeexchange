@@ -1,4 +1,4 @@
-import { Route, Router, Switch } from "wouter";
+import { Route, Router, Switch, useLocation } from "wouter";
 import { useHashLocation } from "wouter/use-hash-location";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { WagmiProvider } from "wagmi";
@@ -15,10 +15,23 @@ import TradePage from "@/pages/trade";
 import HistoryPage from "@/pages/history";
 import CheckPage from "@/pages/check";
 import NotFound from "@/pages/not-found";
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 
 // Trang xem trước giao diện bằng dữ liệu mẫu: chỉ có khi chạy dev, bị loại khỏi bản build.
 const Preview = import.meta.env.DEV ? lazy(() => import("@/pages/preview")) : null;
+
+/**
+ * Trang chủ được dựng lần đầu khi người dùng ghé, sau đó chỉ ẩn đi khi sang trang khác:
+ * cảnh 3D giữ nguyên ngữ cảnh WebGL và shader đã biên dịch, quay lại là hiện ngay.
+ */
+function HomeKeeper() {
+  const [location] = useLocation();
+  const here = location === "/";
+  const [seen, setSeen] = useState(here);
+  useEffect(() => { if (here) setSeen(true); }, [here]);
+  if (!seen) return null;
+  return <div hidden={!here}><Home active={here} /></div>;
+}
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { refetchOnWindowFocus: false, retry: 1 } },
@@ -35,8 +48,9 @@ export default function App() {
               <Toaster />
               <GuideProvider>
               <Layout>
+                <HomeKeeper />
                 <Switch>
-                  <Route path="/" component={Home} />
+                  <Route path="/">{null}</Route>
                   <Route path="/sell" component={SellPage} />
                   <Route path="/trades" component={TradesPage} />
                   <Route path="/trade/:id" component={TradePage} />
