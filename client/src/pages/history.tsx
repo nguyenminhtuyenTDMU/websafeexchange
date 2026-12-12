@@ -29,7 +29,7 @@ export default function HistoryPage({ params }: { params: { address?: string } }
     <div className="mx-auto max-w-6xl space-y-6 px-4 py-8">
       <PageHeader title="Lịch sử theo địa chỉ" />
 
-      <form className="space-y-1.5" onSubmit={(e) => { e.preventDefault(); if (isAddress(value)) navigate(`/history/${value}`); }}>
+      <form className="glass max-w-2xl space-y-1.5 rounded-2xl border p-4 sm:p-5" onSubmit={(e) => { e.preventDefault(); if (isAddress(value)) navigate(`/history/${value}`); }}>
         <label htmlFor="addr" className="text-sm font-medium">Địa chỉ người bán, người mua hoặc ví Safe</label>
         <div className="flex flex-col gap-2 sm:flex-row">
           <Input id="addr" value={input} onChange={(e) => setInput(e.target.value)} placeholder="0x…" aria-invalid={invalid}

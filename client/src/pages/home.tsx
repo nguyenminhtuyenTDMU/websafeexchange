@@ -1,22 +1,28 @@
-import { useState } from "react";
+import { Component, lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation } from "wouter";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ScanSearch } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Addr, ExternalLinkText, InfoTip, StatusBadge } from "@/components/common";
+import { Addr, ExternalLinkText, StatusBadge } from "@/components/common";
 import { useEvents } from "@/hooks/use-escrow-data";
-import { CHAIN, ESCROW, explorerAddress } from "@/lib/config";
+import { CHAIN, ESCROW, LOCAL, explorerAddress } from "@/lib/config";
 import { eth } from "@/lib/format";
+import { cn } from "@/lib/utils";
+import type { Stage } from "@/components/vault-scene";
+import { Mark } from "@/components/header";
+
+// Cảnh 3D chỉ tải ở trang này, các màn làm việc không phải tải three.js
+const VaultScene = lazy(() => import("@/components/vault-scene"));
 
 const LIFECYCLE = [
-  { step: "Niêm yết", color: "bg-st-listed", who: "Người bán",
-    checks: "Ví là Safe chính thức, người gọi là owner, tài sản chào bán có thật." },
-  { step: "Chuẩn bị ví", color: "bg-st-prepare", who: "Người bán",
-    checks: "Hợp đồng ký quỹ là module duy nhất; không guard, không handler lạ." },
-  { step: "Nạp tiền", color: "bg-st-funded", who: "Người mua",
-    checks: "Tài sản người mua kỳ vọng đang có trong ví. Ví bị đóng băng từ đây." },
-  { step: "Hoàn tất", color: "bg-st-done", who: "Bất kỳ ai",
-    checks: "Tự đổi owner, kiểm tra ví sạch, rồi mới trả tiền, trong một giao dịch." },
+  { step: "Niêm yết", color: "bg-st-listed", text: "text-st-listed", who: "Người bán",
+    checks: "Ví là Safe chính thức, người gọi là owner, tài sản chào bán có thật. Ví lúc này còn có thể giấu module lạ và guard." },
+  { step: "Chuẩn bị ví", color: "bg-st-prepare", text: "text-st-prepare", who: "Người bán",
+    checks: "Người bán gỡ mọi cửa hậu và bật hợp đồng ký quỹ làm module duy nhất; không guard, không handler lạ." },
+  { step: "Nạp tiền", color: "bg-st-funded", text: "text-st-funded", who: "Người mua",
+    checks: "Tiền nằm trong hợp đồng. Hợp đồng ghi lại nonce của ví: người bán động vào ví là bàn giao bị khóa, người mua lấy lại tiền." },
+  { step: "Hoàn tất", color: "bg-st-done", text: "text-st-done", who: "Bất kỳ ai",
+    checks: "Hợp đồng tự đổi owner, tự gỡ mình khỏi ví, kiểm tra ví sạch rồi mới trả tiền cho người bán, trong một giao dịch." },
 ];
 
 function OpenTrades() {
@@ -25,16 +31,16 @@ function OpenTrades() {
   return (
     <section className="space-y-3">
       <div className="flex items-baseline justify-between">
-        <h2 className="text-lg font-semibold">Đang mở trên {CHAIN.name}</h2>
+        <h2 className="font-display text-lg font-semibold">Giao dịch đang mở</h2>
         <Link href="/trades" className="text-sm font-medium text-primary hover:underline">Xem tất cả</Link>
       </div>
       {isLoading ? <p className="text-sm text-muted-foreground">Đang quét sự kiện của hợp đồng…</p>
         : open.length === 0 ? (
-          <p className="rounded-lg border border-dashed px-4 py-5 text-sm text-muted-foreground">
+          <p className="glass rounded-2xl border border-dashed px-4 py-5 text-sm text-muted-foreground">
             Chưa có giao dịch nào đang mở. <Link href="/sell" className="font-medium text-primary hover:underline">Niêm yết ví đầu tiên</Link>
           </p>
         ) : (
-          <ul className="divide-y rounded-lg border bg-card">
+          <ul className="divide-y overflow-hidden rounded-2xl border bg-card">
             {open.map((t) => (
               <li key={t.id.toString()}>
                 <Link href={`/trade/${t.id}`} className="grid grid-cols-[3rem_1fr_auto] items-center gap-3 px-4 py-3 hover:bg-accent/60">
@@ -50,58 +56,136 @@ function OpenTrades() {
   );
 }
 
+const STEP_MS = 3600;
+
+class SceneBoundary extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  render() { return this.state.failed ? this.props.fallback : this.props.children; }
+}
+
+function hasWebGL() {
+  try { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch { return false; }
+}
+
+/** Khi không có WebGL hoặc cảnh đang tải: két phẳng, vẫn nói đúng trạng thái. */
+function SceneFallback({ stage }: { stage: Stage }) {
+  return (
+    <div className="flex h-full items-center justify-center">
+      <div className="glass flex h-48 w-48 items-center justify-center rounded-3xl border">
+        <Mark className={cn("h-20 w-20", LIFECYCLE[stage].text)} />
+      </div>
+    </div>
+  );
+}
+
+/** Bốn bước, đồng bộ với cảnh 3D; bấm một bước để xem lại bước đó. */
+// ?stage=0..3 giữ cảnh đứng ở một bước (dùng khi chụp ảnh cho báo cáo và video)
+const PINNED = (() => { const v = new URLSearchParams(window.location.search).get("stage"); return v && /^[0-3]$/.test(v) ? (Number(v) as Stage) : null; })();
+
+function useStage(still: boolean) {
+  const [stage, setStage] = useState<Stage>(PINNED ?? (still ? 3 : 0));
+  const pausedUntil = useRef(0);
+  useEffect(() => {
+    if (still || PINNED !== null) return;
+    const id = window.setInterval(() => {
+      if (Date.now() < pausedUntil.current) return;
+      setStage((s) => ((s + 1) % 4) as Stage);
+    }, STEP_MS);
+    return () => window.clearInterval(id);
+  }, [still]);
+  const pick = (s: Stage) => { pausedUntil.current = Date.now() + 9000; setStage(s); };
+  return [stage, pick] as const;
+}
+
+function StageRail({ stage, onPick }: { stage: Stage; onPick: (s: Stage) => void }) {
+  const cur = LIFECYCLE[stage];
+  return (
+    <div className="glass rounded-2xl border p-3 sm:p-4">
+      <ol className="grid grid-cols-4 gap-1.5" aria-label="Các bước bàn giao">
+        {LIFECYCLE.map((s, i) => {
+          const on = i === stage, done = i < stage;
+          return (
+            <li key={s.step}>
+              <button type="button" onClick={() => onPick(i as Stage)} aria-current={on ? "step" : undefined}
+                className={cn("group w-full rounded-xl px-2.5 py-2 text-left transition-colors",
+                  on ? "bg-background/80 shadow-sm" : "hover:bg-background/50")}>
+                <span className="mb-2 block h-1 overflow-hidden rounded-full bg-foreground/10">
+                  <span className={cn("block h-full rounded-full transition-[width] ease-out", s.color, on ? "duration-[3600ms]" : "duration-300")}
+                    style={{ width: on || done ? "100%" : "0%" }} />
+                </span>
+                <span className={cn("block text-[13px] font-semibold leading-tight", on ? s.text : done ? "text-foreground" : "text-muted-foreground")}>{s.step}</span>
+                <span className="mt-0.5 hidden text-xs text-muted-foreground sm:block">{s.who}</span>
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+      <p className="mt-3 min-h-[3.75rem] px-1 text-sm leading-relaxed text-foreground/85" aria-live="polite">
+        <span className={cn("font-semibold", cur.text)}>{cur.step}. </span>{cur.checks}
+      </p>
+    </div>
+  );
+}
+
 export default function Home() {
   const [, navigate] = useLocation();
   const [id, setId] = useState("");
   const valid = /^\d+$/.test(id);
+  const [still] = useState(() => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false);
+  const [gl] = useState(hasWebGL);
+  const [stage, pick] = useStage(still);
+
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10 lg:py-14">
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-16">
-        <div className="space-y-8">
-          <div className="space-y-4">
-            <h1 className="text-[32px] font-semibold leading-[1.15] tracking-tight sm:text-[40px]">
-              Mua bán quyền kiểm soát ví Safe, tiền chỉ giải ngân khi ví đã sạch
-            </h1>
-          </div>
+    <div className="mx-auto max-w-7xl px-4">
+      <section className="grid grid-cols-[minmax(0,1fr)] items-center gap-8 pb-10 pt-2 sm:pt-8 lg:grid-cols-12 lg:gap-6 lg:pb-14 lg:pt-6">
+        <div className="space-y-7 lg:col-span-5">
+          <h1 className="text-[38px] font-semibold leading-[1.08] sm:text-[52px]">
+            Bàn giao ví Safe, tiền chỉ đi khi ví đã <span className="text-success">sạch</span>
+          </h1>
+          <p className="max-w-[34rem] text-[17px] leading-relaxed text-muted-foreground">
+            Hợp đồng ký quỹ tự đổi owner, tự gỡ mình khỏi ví và kiểm tra lại mọi cửa hậu trong cùng một giao dịch trả tiền.
+            Không ai đứng giữa, kể cả người viết hợp đồng.
+          </p>
           <div className="flex flex-wrap gap-3">
-            <Button asChild size="lg"><Link href="/sell">Niêm yết ví của bạn</Link></Button>
-            <Button asChild size="lg" variant="outline"><Link href="/trades">Xem giao dịch đang mở<ArrowRight className="ml-1.5 h-4 w-4" /></Link></Button>
+            <Button asChild size="lg" className="shadow-[0_10px_24px_-12px_hsl(var(--primary)/.9)]">
+              <Link href="/check"><ScanSearch className="mr-1.5 h-4 w-4" />Kiểm tra một ví</Link>
+            </Button>
+            <Button asChild size="lg" variant="outline" className="glass"><Link href="/sell">Niêm yết ví của bạn</Link></Button>
           </div>
           <form className="max-w-sm space-y-2" onSubmit={(e) => { e.preventDefault(); if (valid) navigate(`/trade/${id}`); }}>
             <label htmlFor="trade-id" className="text-sm font-medium">Đã có mã giao dịch từ người bán?</label>
             <div className="flex gap-2">
-              <Input id="trade-id" value={id} onChange={(e) => setId(e.target.value.trim())} placeholder="Ví dụ: 1" inputMode="numeric" />
+              <Input id="trade-id" className="glass" value={id} onChange={(e) => setId(e.target.value.trim())} placeholder="Ví dụ: 1" inputMode="numeric" />
               <Button type="submit" variant="secondary" disabled={!valid}>Mở</Button>
             </div>
           </form>
-          <OpenTrades />
         </div>
 
-        <section aria-labelledby="how" className="self-start rounded-xl bg-shell p-6 text-shell-foreground shadow-lg sm:p-8">
-          <h2 id="how" className="text-lg font-semibold">Hợp đồng kiểm tra gì ở mỗi bước</h2>
-          <ol className="mt-6 space-y-0">
-            {LIFECYCLE.map((s, i) => (
-              <li key={s.step} className="relative grid grid-cols-[1.25rem_1fr] gap-4 pb-6 last:pb-0">
-                {i < LIFECYCLE.length - 1 && <span className="absolute left-[9px] top-6 h-[calc(100%-1rem)] w-px bg-shell-foreground/20" aria-hidden />}
-                <span className={`mt-1 h-[18px] w-[18px] rounded-full ring-4 ring-shell ${s.color}`} aria-hidden />
-                <div className="flex flex-wrap items-center gap-x-2">
-                  <span className="font-semibold">{s.step}</span>
-                  <span className="rounded-full border border-shell-foreground/20 px-2 py-px text-xs text-shell-muted">{s.who}</span>
-                  <InfoTip text={s.checks} label={`Hợp đồng kiểm tra gì ở bước ${s.step}`} className="text-shell-muted hover:text-shell-foreground" />
-                </div>
-              </li>
-            ))}
-          </ol>
-          <div className="mt-8 space-y-1 border-t border-shell-foreground/15 pt-5 text-sm">
-            <p className="flex items-center gap-1.5 text-shell-muted">Hợp đồng ký quỹ
-              <InfoTip text="Không có owner, không nâng cấp được: không ai sửa được luật sau khi triển khai." label="Về hợp đồng ký quỹ" className="text-shell-muted hover:text-shell-foreground" /></p>
-            <Addr a={ESCROW} full className="max-w-full text-shell-foreground [&_a]:text-shell-foreground [&_button]:text-shell-muted [&_button:hover]:bg-shell-foreground/10" />
-            <p className="pt-1 text-shell-muted [&_a]:text-shell-foreground">
-              <ExternalLinkText href={`${explorerAddress(ESCROW)}#code`}>Mã nguồn đã xác minh trên Etherscan</ExternalLinkText>
-            </p>
+        <div className="order-first lg:order-none lg:col-span-7">
+          <div className="relative h-[300px] sm:h-[clamp(340px,56vh,600px)]">
+            {gl ? (
+              <SceneBoundary fallback={<SceneFallback stage={stage} />}>
+                <Suspense fallback={<SceneFallback stage={stage} />}>
+                  <VaultScene stage={stage} still={still} />
+                </Suspense>
+              </SceneBoundary>
+            ) : <SceneFallback stage={stage} />}
           </div>
-        </section>
-      </div>
+          <StageRail stage={stage} onPick={pick} />
+        </div>
+      </section>
+
+      <section className="grid grid-cols-[minmax(0,1fr)] gap-6 pb-14 lg:grid-cols-12">
+        <div className="lg:col-span-7"><OpenTrades /></div>
+        <aside className="glass space-y-2 self-start rounded-2xl border p-5 text-sm lg:col-span-5">
+          <h2 className="font-display text-lg font-semibold">Hợp đồng ký quỹ trên {CHAIN.name}</h2>
+          <p className="text-muted-foreground">Không có owner, không nâng cấp được: không ai sửa được luật sau khi triển khai.</p>
+          <Addr a={ESCROW} full className="max-w-full" />
+          {LOCAL ? <p className="text-muted-foreground">Bản chạy trên node Hardhat cục bộ để kiểm thử.</p>
+            : <p><ExternalLinkText href={`${explorerAddress(ESCROW)}#code`}>Mã nguồn đã xác minh trên Etherscan</ExternalLinkText></p>}
+        </aside>
+      </section>
     </div>
   );
 }

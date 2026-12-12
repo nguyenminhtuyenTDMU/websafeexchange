@@ -39,7 +39,7 @@ export default function CheckPage({ params }: { params: { address?: string } }) 
         không cần kết nối ví, không tốn gas.
       </PageHeader>
 
-      <form className="space-y-1.5" onSubmit={(e) => { e.preventDefault(); if (isAddress(value)) navigate(`/check/${value}`); }}>
+      <form className="glass max-w-2xl space-y-1.5 rounded-2xl border p-4 sm:p-5" onSubmit={(e) => { e.preventDefault(); if (isAddress(value)) navigate(`/check/${value}`); }}>
         <label htmlFor="wallet" className="text-sm font-medium">Địa chỉ ví Safe</label>
         <div className="flex flex-col gap-2 sm:flex-row">
           <Input id="wallet" value={input} onChange={(e) => setInput(e.target.value)} placeholder="0x…" aria-invalid={invalid}

@@ -160,7 +160,7 @@ export default function SellPage() {
       <PageHeader title="Niêm yết ví Safe" />
 
       <form onSubmit={submit} noValidate className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <div className="space-y-10">
+        <div className="glass space-y-10 rounded-2xl border p-5 sm:p-7">
           <section className="space-y-4">
             <h2 className="text-lg font-semibold">Ví cần bán</h2>
             <Field id="wallet" label="Địa chỉ ví Safe" error={show("wallet")}>

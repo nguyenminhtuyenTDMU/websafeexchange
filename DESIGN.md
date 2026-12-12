@@ -1,46 +1,66 @@
 ---
 name: CleanHandover
-description: Escrow dapp for trading control of a Safe wallet, presented as a handover audit file.
+description: Escrow dapp for handing over control of a Safe wallet, staged as a clear glass vault in a white lab.
 colors:
-  ground: "hsl(150 16% 97%)"
-  ink: "hsl(160 25% 9%)"
+  cobalt: "hsl(222 84% 47%)"
+  cobalt-foreground: "hsl(0 0% 100%)"
+  focus-ring: "hsl(222 84% 52%)"
+  lab-white: "hsl(216 50% 97%)"
+  ink: "hsl(224 42% 11%)"
   paper: "hsl(0 0% 100%)"
-  hairline: "hsl(150 10% 87%)"
-  field-stroke: "hsl(150 8% 76%)"
-  muted-wash: "hsl(150 12% 93%)"
-  muted-ink: "hsl(160 9% 34%)"
-  accent-wash: "hsl(150 22% 90%)"
-  vault-green: "hsl(158 64% 21%)"
-  vault-green-foreground: "hsl(150 40% 97%)"
-  focus-ring: "hsl(158 60% 30%)"
-  shell: "hsl(160 52% 13%)"
-  shell-foreground: "hsl(150 30% 94%)"
-  shell-muted: "hsl(150 18% 72%)"
-  signal: "hsl(146 72% 52%)"
-  destructive: "hsl(2 70% 40%)"
-  st-listed: "hsl(214 18% 38%)"
-  st-prepare: "hsl(32 92% 31%)"
-  st-funded: "hsl(206 78% 38%)"
-  st-done: "hsl(146 66% 25%)"
-  st-cancel: "hsl(220 6% 46%)"
+  hairline: "hsl(216 38% 86%)"
+  card-rim: "hsl(216 60% 92%)"
+  field-stroke: "hsl(216 26% 76%)"
+  secondary-wash: "hsl(216 60% 94%)"
+  muted-wash: "hsl(216 45% 94%)"
+  muted-ink: "hsl(222 16% 36%)"
+  accent-wash: "hsl(214 90% 95%)"
+  glass-tint: "hsl(214 100% 97%)"
+  shell-deep: "hsl(224 72% 24%)"
+  shell-bright: "hsl(214 90% 42%)"
+  shell-foreground: "hsl(214 100% 97%)"
+  shell-muted: "hsl(214 50% 80%)"
+  signal: "hsl(150 72% 50%)"
+  success: "hsl(152 70% 28%)"
+  destructive: "hsl(354 72% 44%)"
+  warning: "hsl(32 92% 33%)"
+  info: "hsl(205 90% 38%)"
+  st-listed: "hsl(218 20% 42%)"
+  st-prepare: "hsl(32 92% 36%)"
+  st-funded: "hsl(199 89% 40%)"
+  st-done: "hsl(152 70% 30%)"
+  st-cancel: "hsl(220 8% 48%)"
+  scene-rim-listed: "#64748b"
+  scene-rim-prepare: "#d97706"
+  scene-rim-funded: "#0ea5e9"
+  scene-rim-done: "#16a34a"
+  scene-core-listed: "#e11d48"
+  scene-core-prepare: "#f59e0b"
+  scene-core-funded: "#38bdf8"
+  scene-core-done: "#22c55e"
 typography:
   display:
-    fontFamily: "Be Vietnam Pro, system-ui, sans-serif"
-    fontSize: "40px"
+    fontFamily: "Saira, Be Vietnam Pro, system-ui, sans-serif"
+    fontSize: "52px"
     fontWeight: 600
-    lineHeight: 1.15
-    letterSpacing: "-0.025em"
+    lineHeight: 1.08
+    letterSpacing: "-0.01em"
   headline:
-    fontFamily: "Be Vietnam Pro, system-ui, sans-serif"
+    fontFamily: "Saira, Be Vietnam Pro, system-ui, sans-serif"
     fontSize: "28px"
     fontWeight: 600
-    lineHeight: 1.2
+    lineHeight: 1.25
     letterSpacing: "-0.025em"
   title:
     fontFamily: "Be Vietnam Pro, system-ui, sans-serif"
     fontSize: "18px"
     fontWeight: 600
     lineHeight: 1.55
+  lead:
+    fontFamily: "Be Vietnam Pro, system-ui, sans-serif"
+    fontSize: "17px"
+    fontWeight: 400
+    lineHeight: 1.625
   body:
     fontFamily: "Be Vietnam Pro, system-ui, sans-serif"
     fontSize: "15px"
@@ -50,47 +70,65 @@ typography:
     fontFamily: "Be Vietnam Pro, system-ui, sans-serif"
     fontSize: "14px"
     fontWeight: 400
-    lineHeight: 1.45
+    lineHeight: 1.43
   label:
+    fontFamily: "Be Vietnam Pro, system-ui, sans-serif"
+    fontSize: "13px"
+    fontWeight: 600
+    lineHeight: 1.25
+  verdict:
     fontFamily: "Be Vietnam Pro, system-ui, sans-serif"
     fontSize: "11px"
     fontWeight: 700
-    lineHeight: 1.4
     letterSpacing: "0.025em"
+  stamp:
+    fontFamily: "Saira, Be Vietnam Pro, system-ui, sans-serif"
+    fontSize: "13px"
+    fontWeight: 600
+    lineHeight: 1.2
+    letterSpacing: "0.06em"
   data:
     fontFamily: "JetBrains Mono, ui-monospace, monospace"
     fontSize: "13px"
     fontWeight: 400
-    lineHeight: 1.45
-    fontFeature: "\"tnum\" 1"
+    fontFeature: "tnum"
 rounded:
   sm: "3px"
   md: "6px"
   lg: "9px"
   xl: "12px"
+  panel: "16px"
+  fallback: "24px"
   full: "9999px"
 spacing:
+  unit: "4px"
   gutter: "16px"
-  doc-inset-mobile: "20px"
-  doc-inset: "28px"
-  ledger-row: "10px"
-  finding-row: "12px"
-  section: "32px"
+  panel-x: "28px"
+  panel-x-mobile: "20px"
+  panel-y: "24px"
+  grid: "44px"
 components:
   button-primary:
-    backgroundColor: "{colors.vault-green}"
-    textColor: "{colors.vault-green-foreground}"
+    backgroundColor: "{colors.cobalt}"
+    textColor: "{colors.cobalt-foreground}"
+    typography: "{typography.body-sm}"
     rounded: "{rounded.md}"
     padding: "8px 16px"
     height: "36px"
   button-primary-lg:
-    backgroundColor: "{colors.vault-green}"
-    textColor: "{colors.vault-green-foreground}"
+    backgroundColor: "{colors.cobalt}"
+    textColor: "{colors.cobalt-foreground}"
     rounded: "{rounded.md}"
     padding: "8px 32px"
     height: "40px"
-  button-outline:
-    backgroundColor: "transparent"
+  button-glass:
+    backgroundColor: "{colors.glass-tint}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.md}"
+    padding: "8px 32px"
+    height: "40px"
+  button-secondary:
+    backgroundColor: "{colors.secondary-wash}"
     textColor: "{colors.ink}"
     rounded: "{rounded.md}"
     padding: "8px 16px"
@@ -99,204 +137,264 @@ components:
     backgroundColor: "{colors.destructive}"
     textColor: "{colors.paper}"
     rounded: "{rounded.md}"
-    padding: "8px 32px"
-    height: "40px"
-  button-shell:
-    backgroundColor: "{colors.shell-foreground}"
-    textColor: "{colors.shell}"
-    rounded: "{rounded.md}"
-    padding: "6px 12px"
-  input:
-    backgroundColor: "{colors.ground}"
+    padding: "8px 16px"
+    height: "36px"
+  input-glass:
+    backgroundColor: "{colors.glass-tint}"
     textColor: "{colors.ink}"
     rounded: "{rounded.md}"
     padding: "8px 12px"
     height: "36px"
-  status-pill-funded:
-    backgroundColor: "{colors.st-funded}"
+  nav-link:
+    textColor: "{colors.muted-ink}"
+    typography: "{typography.body-sm}"
+    rounded: "{rounded.md}"
+    padding: "6px 12px"
+  nav-link-active:
+    textColor: "{colors.cobalt}"
+    rounded: "{rounded.md}"
+    padding: "6px 12px"
+  glass-panel:
+    backgroundColor: "{colors.glass-tint}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.panel}"
+    padding: "20px"
+  shell-band:
+    backgroundColor: "{colors.shell-deep}"
+    textColor: "{colors.shell-foreground}"
+    padding: "20px 28px"
+  status-pill:
+    backgroundColor: "{colors.st-done}"
     textColor: "{colors.paper}"
+    typography: "{typography.body-sm}"
     rounded: "{rounded.full}"
     padding: "2px 10px"
   verdict-pass:
     textColor: "{colors.ink}"
-    typography: "{typography.label}"
+    typography: "{typography.verdict}"
     rounded: "{rounded.sm}"
     padding: "2px 6px"
   verdict-fail:
     textColor: "{colors.destructive}"
-    typography: "{typography.label}"
+    typography: "{typography.verdict}"
     rounded: "{rounded.sm}"
     padding: "2px 6px"
-  seal-clean:
-    backgroundColor: "{colors.signal}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.lg}"
-    padding: "8px 14px"
-  copy-chip:
+  verdict-contract:
     backgroundColor: "{colors.muted-wash}"
     textColor: "{colors.ink}"
-    typography: "{typography.data}"
-    rounded: "{rounded.md}"
-    padding: "6px 10px"
+    typography: "{typography.verdict}"
+    rounded: "{rounded.sm}"
+    padding: "2px 6px"
+  vault-tag:
+    backgroundColor: "{colors.glass-tint}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.full}"
+    padding: "3px 10px"
+  vault-stamp-clean:
+    backgroundColor: "{colors.success}"
+    textColor: "{colors.paper}"
+    typography: "{typography.stamp}"
+    rounded: "{rounded.full}"
+    padding: "5px 13px"
+  vault-stamp-backdoor:
+    backgroundColor: "{colors.destructive}"
+    textColor: "{colors.paper}"
+    typography: "{typography.stamp}"
+    rounded: "{rounded.full}"
+    padding: "5px 13px"
 ---
 
 # Design System: CleanHandover
 
 ## Overview
 
-**Creative North Star: "The Handover Audit File"**
+**Creative North Star: "The Glass Vault in a White Lab"**
 
-CleanHandover is bright desk-side fintech in the manner of Safe{Wallet}: a cool, faintly green-tinted off-white ground, white paper documents, ink text, and a deep vault-green shell that carries identity (the sticky header band, the trade document's head with its lifecycle rail, primary actions). Every trade reads as one audit file: a shell head stating where the trade stands, a state band when the wallet is frozen, tampered, completed or cancelled, the audit report with failing findings first, the one next action, and a ruled aside ledger of terms and on-chain events. Pages are dense and quiet; hierarchy comes from weight and hairline rules, not from boxes inside boxes.
+CleanHandover is a cool white laboratory where a wallet handover is something you watch happen to an object. The ground is a pale blue-white (lab-white) with a faint 44px measuring grid that fades out toward the edges, and five large blurred light fields drift slowly behind everything. On that ground sit frosted blue glass panels: translucent, blurred, lit from a white top rim. The one object with real depth is a 3D glass safe on the intro page, which sheds the seller's keys and two backdoors, takes the buyer's key and turns its rim green under a solid "VÍ SẠCH" stamp.
 
-Colour is semantic before it is decorative. One fresh signal green means "pass" and nothing else. Each lifecycle state owns one colour (listed slate, preparing amber, funded/frozen ice-blue, completed green, cancelled grey), and that colour follows the state everywhere it appears: status pill, status dot, state band, home lifecycle legend. Status and verdicts never rely on colour alone: every pill, verdict and step also carries a word and an icon.
+The working screens (trade, check, sell, history) carry the same material with less spectacle: a light glass header band, a deep blue glass band across the top of a trade, an audit report and a terms ledger in glass. Cobalt is the only action colour. Everything that states a verdict or a lifecycle state is opaque, named in words and carries an icon, so the glass never makes truth hard to read.
 
-Light is the designed default (daytime desk use beside Safe{Wallet} and Etherscan); dark is a secondary toggle that redefines every token.
+The light theme is the primary world; a dark theme exists as a secondary toggle with the same token names. The system rejects the dark neon crypto landing and the flat fintech dashboard.
 
 **Key Characteristics:**
-- Vault-green shell band for identity; white paper documents on a tinted ground.
-- One signal green reserved for "pass"; one colour per lifecycle state.
-- The trade page is one document divided by hairline rules, not a stack of cards.
-- Be Vietnam Pro for all words; JetBrains Mono only for data values.
-- Money never moves without a recap dialog.
+- White lab ground with a masked measuring grid and slow drifting light fields.
+- Frosted blue glass for every container: 18px blur, 1.5 saturation, white rim, soft blue-tinted shadow.
+- Cobalt as the single action colour; green, red, amber and sky reserved for verdicts and lifecycle states.
+- Saira for display and stamps, Be Vietnam Pro for all interface text, JetBrains Mono for addresses, hashes and amounts.
+- A four-stage handover rhythm (Niêm yết, Chuẩn bị ví, Nạp tiền, Hoàn tất) shared by the 3D scene, the intro rail and the trade lifecycle rail.
 
 ## Colors
 
-A restrained, cool-green neutral system with one deep brand green, one bright pass signal, and a fixed five-colour lifecycle vocabulary.
+A cool blue-white palette: one cobalt action colour, a deep cobalt glass band, and a fixed set of opaque state colours.
 
 ### Primary
-- **Vault Green** (vault-green): primary buttons, focus ring family, links to trade ids in tables, text caret. In dark mode it lifts to a mid green and its foreground turns dark.
-- **Shell** (shell): the sticky header band, the trade document head, the home page's lifecycle explainer panel. Text on it is shell-foreground; secondary text is shell-muted.
+- **Cobalt** (cobalt): every primary action (Kiểm tra một ví, Kết nối ví, Nạp, Hoàn tất bàn giao), links, the active nav item tint, the brand mark and the text caret. Primary buttons on the intro carry a cobalt under-glow.
+- **Focus Cobalt** (focus-ring): the 2px focus outline with a 2px offset on every focusable element.
 
 ### Secondary
-- **Signal Green** (signal): pass only. The clean audit seal fill, the ĐẠT verdict pill (30% wash), the passed-findings disc, the Mark's tick, the connected-wallet and network dots, text selection. Ink text sits on it, never white.
+- **Deep Shell Cobalt** (shell-deep) to **Bright Shell Cobalt** (shell-bright): the two stops of the deep blue glass band at the top of a trade. Text on it uses **Shell Ice** (shell-foreground) and **Shell Mist** (shell-muted).
+- **Signal Mint** (signal): the live-chain dot, the connected-wallet dot, the text selection wash at 35%, the pass-verdict pill at 30% and the clean seal halo at 25%. It is a highlight, never text.
 
-### Tertiary
-- **Lifecycle colours** (st-listed slate, st-prepare amber, st-funded ice-blue, st-done green, st-cancel grey): one per contract state. They fill the shell status pill, colour the status dot and label in tables, and tint state bands at 10%. st-prepare doubles as the "contract handles it" (TỰ XỬ LÝ) verdict colour.
-- **Destructive Red** (destructive): failing verdicts, the failing seal (10% wash), the tampered state band, the blocked lifecycle step, and destructive confirm actions.
+### Tertiary: verdict and lifecycle states
+- **Verdict Green** (success): clean results. The "VÍ SẠCH" stamp fill, the clean seal, the word "sạch" in the hero headline.
+- **Backdoor Red** (destructive): failures, blocked handovers, the "2 cửa hậu" stamp, destructive confirms.
+- **Caution Amber** (warning): wrong-network banner.
+- **Info Sky** (info): informational notes.
+- Lifecycle states, used for the status dot, the status pill fill, the intro rail bars and the trade state bands at 10%:
+  - **Listed Slate** (st-listed): Niêm yết / OPEN.
+  - **Prepare Amber** (st-prepare): Chuẩn bị ví.
+  - **Funded Sky** (st-funded): Nạp tiền / FUNDED, the locked-wallet band.
+  - **Done Green** (st-done): Hoàn tất / COMPLETED.
+  - **Cancel Grey** (st-cancel): CANCELLED.
 
 ### Neutral
-- **Ground** (ground): page background, input fill.
-- **Paper** (paper): documents, tables, form panels.
+- **Lab White** (lab-white): the page ground under the grid and light fields.
 - **Ink** (ink): body text and headings.
-- **Muted Ink** (muted-ink): secondary text, ledger keys, disclosure triggers.
-- **Hairline** (hairline): every rule and border. **Field Stroke** (field-stroke): input borders.
-- **Muted Wash** / **Accent Wash**: aside background (muted at 30%), copy chips, table header, row hover.
+- **Paper** (paper): text on filled pills and stamps; popover ground.
+- **Glass Tint** (glass-tint): the base of the glass material, always used at 56% alpha (78% on vault tags).
+- **Hairline** (hairline) and **Card Rim** (card-rim): dividers, ledger rows, panel borders.
+- **Field Stroke** (field-stroke): input borders and the scrollbar thumb.
+- **Secondary Wash**, **Muted Wash**, **Accent Wash**: quiet fills for secondary buttons, the contract-will-do pill, hover rows and the active nav tint.
+- **Muted Ink** (muted-ink): supporting text, ledger keys, the "who" line on the stage rail.
+
+### Scene colours
+The 3D vault uses its own lit palette, indexed by stage 0..3. **Rim** (scene-rim-listed, -prepare, -funded, -done: slate, amber, sky, green) is a thin back-side shell at 45% opacity around the glass box. **Core** (scene-core-listed, -prepare, -funded, -done: rose, amber, sky, green) is the emissive icosahedron inside, whose point light shares its colour. Both lerp toward the stage colour at rate 3 per second. They read in the same order as the lifecycle tokens but are brighter because they are lit in 3D; they are used only inside the scene.
 
 ### Named Rules
-**The Signal Means Pass Rule.** Signal green appears only where something has passed or is live-and-healthy (clean seal, ĐẠT, passed disc, connected dot). It is never a button, a link, or decoration.
+**The One Action Colour Rule.** Cobalt is the only colour that means "press this". State colours never fill a button except a destructive confirm.
 
-**The State Owns Its Colour Rule.** A lifecycle state is shown in its own st-* colour wherever it appears, and no other element borrows those colours for unrelated meaning.
+**The Opaque Verdict Rule.** Verdict and lifecycle colours stay opaque or flat-tinted. A stamp, pill, seal or status pill is never frosted glass and never takes backdrop blur.
 
-**The Never Colour Alone Rule.** Every status, verdict and step pairs its colour with a word and an icon or dot.
+**The Named State Rule.** No state is carried by colour alone. Every verdict pill, stamp, seal, rail step and state band pairs its colour with an icon and a word (ĐẠT, CHƯA ĐẠT, HỢP ĐỒNG LÀM, VÍ SẠCH, 2 cửa hậu, Bị khóa, Đã hủy).
 
 ## Typography
 
-**Body Font:** Be Vietnam Pro (self-hosted, 400/500/600/700, Vietnamese and Latin subsets), fallback system-ui.
-**Data Font:** JetBrains Mono (self-hosted, 400/500, Latin), fallback ui-monospace.
+**Display Font:** Saira 500/600 (with Be Vietnam Pro, system-ui)
+**Body Font:** Be Vietnam Pro 400–700 (with system-ui)
+**Label/Mono Font:** JetBrains Mono 400/500 (with ui-monospace)
 
-**Character:** One humanist sans with full Vietnamese diacritic support carries every word, from the home headline to verdict labels; the mono is a tool for values a user must compare or copy.
+All three are self-hosted with Vietnamese and Latin subsets; nothing loads from a third-party font server.
+
+**Character:** Saira's squared, engineered letterforms give headlines and stamps an instrument-panel voice; Be Vietnam Pro keeps every sentence and diacritic calm and legible; JetBrains Mono marks anything that is on-chain data.
 
 ### Hierarchy
-- **Display** (600, 32px mobile / 40px desktop, 1.15, tight tracking): the home page headline only.
-- **Headline** (600, 24px to 28px, tight tracking): page titles; the trade document title is 24px on the shell.
-- **Title** (600, 18px): section heads such as the audit report title; sub-section heads are 16px/600.
-- **Body** (400, 15px; 14px in ledgers, dialogs and explanations; 17px for the home lede, relaxed leading, max ~36rem): findings and running text. Headings balance-wrap; paragraphs pretty-wrap.
-- **Label** (700, 11px, 0.025em tracking): verdict pills only (ĐẠT, CHƯA ĐẠT, TỰ XỬ LÝ), set as written words, not as section kickers.
-- **Data** (JetBrains Mono 400, 13px; 12 to 12.5px inside sentences and copy chips): addresses, hashes, amounts, trade ids, nonces.
+- **Display** (Saira 600, 52px desktop / 38px mobile, line-height 1.08, -0.01em): the intro headline only. Every `h1` uses Saira.
+- **Headline** (Saira 600, 28px / 24px mobile, tight tracking): page titles and the trade title ("Giao dịch #1") in the shell band.
+- **Title** (Be Vietnam Pro 600, 18px): section titles such as the audit report and the terms ledger. On the intro, section titles switch to Saira at the same size.
+- **Lead** (Be Vietnam Pro 400, 17px, relaxed): the one intro sentence, max 34rem.
+- **Body** (Be Vietnam Pro 400, 15px / 14px): findings, notes, ledger values; notes stop at 65ch.
+- **Label** (Be Vietnam Pro 600, 13px): stage rail steps, lifecycle rail steps.
+- **Verdict** (Be Vietnam Pro 700, 11px, 0.025em, uppercase Vietnamese words): verdict pills only.
+- **Stamp** (Saira, 13px, 0.06em): the two vault stamps.
+- **Data** (JetBrains Mono 400, 13px, tabular figures): addresses, hashes, prices, trade ids, nonces. Every `.tabular` and `.font-mono` uses tabular numerals.
+
+Headings use balanced wrapping; paragraphs and list items use pretty wrapping.
 
 ### Named Rules
-**The Mono Is For Data Rule.** JetBrains Mono is used only for data values. An address inside a sentence is an inline, nowrap mono run at about 0.92em inside the sans text; asset kinds and words around it stay sans.
+**The Chain Data Is Mono Rule.** An address, hash, amount or id from the chain is set in JetBrains Mono; prose about it is not.
 
-**The Tabular Numbers Rule.** Every number that can change or be compared (counts, prices, blocks, dates, thresholds) uses tabular numerals.
+**The Saira Is Rare Rule.** Saira appears in h1, intro section titles, the wordmark and the vault stamps. Body, labels, buttons and pills stay in Be Vietnam Pro.
 
 ## Layout
 
-Single centred column, max 72rem (1152px) with a 16px side gutter. The trade page is one article: the shell head (20px inset on mobile, 28px from sm), an optional full-width state band, then a two-column body on large screens: the main column (audit report, then the next action, 32px apart) and a fixed 360px aside (terms ledger, technical-details disclosure, on-chain event log) on a 30% muted wash, separated by a vertical hairline. Below lg the aside stacks under the main column behind a horizontal hairline.
+The intro is a 12-column grid inside a 1280px container (max-w-7xl, 16px gutter): the copy block takes 5 columns, the WebGL vault takes 7 at a height of clamp(340px, 56vh, 600px) with the stage rail under it. On mobile the scene moves first at 300px tall, then the rail, then the copy. Below the hero, open trades take 7 columns and the contract card 5.
 
-The home page is a two-column split (copy and entry points left, the shell lifecycle explainer right) that stacks on mobile. List pages (trades, history) use a PageHeader (title, lede, bottom hairline, 24px below) over a bordered table that scrolls horizontally on narrow screens rather than reflowing. The sell form is a main column of grouped fields with a side panel holding the submit action.
+Working screens sit in a 1152px container (max-w-6xl), which the header also uses. A trade is one glass article: the shell band header (20px / 28px horizontal padding), an optional state band, then a two-column body with a fluid main column and a 360px aside for the terms ledger and the on-chain log. The aside stacks under the main column below the lg breakpoint.
 
-Rhythm: ledger rows 10px vertical, finding rows 12px, sections 32px, page top padding 32px to 56px.
+Spacing runs on a 4px unit. Panels pad 20px on mobile and 28px from sm up; sections inside a panel are 32px apart; ledger rows are 10px top and bottom with a 9.5rem key column. The header is 56px tall and sticky.
 
 ## Elevation & Depth
 
-Mostly flat with soft, green-tinted ambient shadows on top-level surfaces only. Depth inside a document is conveyed by hairline rules and tonal washes, never by nested shadows.
+Depth is material, not stacking. The page has three planes: the lab backdrop (grid plus blurred fields, fixed behind everything), the glass plane (panels, header, inputs, glass buttons) and the 3D vault, which is the only object with real volume. Glass panels lift with a combined inset rim and soft blue-tinted drop; the deep shell band casts a longer cobalt shadow. Hover and press on shadcn buttons add a 5% / 10% cobalt overlay instead of a heavier shadow.
 
 ### Shadow Vocabulary
-- **Header** (`0 4px 10px -2px hsl(160 30% 10% / .08), 0 2px 4px -2px hsl(160 30% 10% / .06)`): sticky shell header and the trade article.
-- **Panel lift** (`0 12px 24px -8px hsl(160 30% 10% / .14), 0 4px 8px -4px hsl(160 30% 10% / .08)`): the home page shell explainer panel.
-- **Resting** (`0 1px 2px hsl(160 30% 10% / .06), 0 1px 3px hsl(160 30% 10% / .05)`): tables and form panels.
-- **Press feedback**: buttons darken by an overlay (3% on hover, 7% on press) instead of moving or casting a shadow.
+- **Glass rim** (`box-shadow: 0 1px 0 hsl(0 0% 100% / .95) inset, 0 0 0 1px hsl(214 100% 85% / .35) inset, 0 10px 30px -12px hsl(222 70% 30% / .22), 0 2px 6px -2px hsl(222 70% 30% / .10)`): every glass panel, glass input and glass button.
+- **Shell band** (`box-shadow: 0 1px 0 hsl(0 0% 100% / .22) inset, 0 16px 34px -16px hsl(224 80% 25% / .45)`): the deep blue band.
+- **Header band** (`box-shadow: 0 1px 0 hsl(216 38% 86% / .9), 0 8px 24px -18px hsl(222 70% 30% / .35)`): the light sticky header.
+- **Vault tag** (`box-shadow: 0 6px 16px -8px hsl(222 70% 30% / .35)`): labels floating over the 3D scene.
+- **Cobalt under-glow** (`box-shadow: 0 10px 24px -12px hsl(222 84% 47% / .9)` on the hero CTA; `0 6px 16px -8px hsl(222 84% 47% / .8)` on Kết nối ví): the primary action only.
+- **Ambient md** (`box-shadow: 0 4px 6px -1px rgb(0 0 0 / .1), 0 2px 4px -2px rgb(0 0 0 / .1)`, Tailwind default): the trade article. The active stage-rail step uses Tailwind's default small shadow.
 
 ### Named Rules
-**The One Shadow Per Surface Rule.** Only the outermost surface casts a shadow; sections and containers inside it are separated by hairlines (an outline button's 1px resting shadow is the only exception).
+**The Lit From Above Rule.** Every glass surface has a bright 1px inset top edge (white at 95% on panels, 22% on the shell band). Shadows are soft and diffuse with negative spread; the material's own shadows are cobalt-tinted. There are no hard-offset shadows.
 
 ## Shapes
 
-Gently rounded and consistent: 3px for verdict pills and threat-code tags, 6px for buttons, inputs, copy chips and nav items, 9px for the audit seal, tables and form panels, 12px for the trade article and the home shell panel. Status pills and dots are fully round. The lifecycle rail is 6px-tall rounded bars. The authored Mark is a 5px-radius rounded square outline with a signal-green tick. Borders are 1px hairlines everywhere; a dashed hairline marks empty states.
+Corners are gently rounded and grow with the size of the surface: 3px on verdict pills, 6px on buttons, inputs and nav items, 12px on the trade article and shadcn cards, 16px on glass panels and the stage rail, 24px on the flat fallback vault tile, fully round on status pills, vault tags, stamps, dots and light fields. The 3D safe itself is a rounded box (radius 0.22 on a 2.3 unit cube) with a thicker rounded rim shell. Borders are 1px hairlines; glass rims are white at 70%. Vault stamps use a 1.5px border in their own fill colour.
 
 ## Components
 
 ### Buttons
-Calm and solid; the colour says what kind of act it is.
-- **Shape:** gently rounded (6px), min-height 36px (40px for the large money actions).
-- **Primary:** vault-green fill, light text, 500 weight, 14px. Large primary carries the amount in its label ("Xem lại và nạp 0.001 ETH").
-- **Hover / Focus:** a 3% ink overlay on hover, 7% on press; 2px focus outline in the ring green with 2px offset.
-- **Outline:** transparent with a 10% ink border; used for secondary navigation and for every cancel option.
-- **Destructive:** red fill, white text; only as the primary action when the buyer must reclaim funds after tampering, and as the confirm button inside cancel dialogs.
-- **Shell button:** on the vault-green header, "Connect wallet" inverts (shell-foreground fill, shell text); once connected it becomes an outlined mono address with a signal dot.
+Confident and cobalt, with no decoration beyond a glow on the main call to action.
+- **Shape:** gently rounded (6px).
+- **Primary:** cobalt fill, white text, 36px min height with 16px side padding; large is 40px with 32px padding. Hover and press add a 5% / 10% cobalt overlay.
+- **Glass outline:** the secondary call to action on the intro ("Niêm yết ví của bạn") wears the glass material with the glass rim shadow.
+- **Secondary:** secondary-wash fill with ink text ("Mở").
+- **Destructive:** backdoor-red fill, used only inside a cancel confirm dialog; the trigger itself is an outline button tucked inside a collapsed "Lựa chọn hủy giao dịch" group.
+- **Focus:** 2px focus-cobalt outline at 2px offset. **Disabled:** 50% opacity.
 
 ### Chips
-- **Status pill (in shell):** fully round, filled with the state's st-* colour, white 14px/600 text.
-- **Status label (in tables):** st-* coloured 14px/600 text with an 8px dot, no fill.
-- **Verdict pill:** 3px radius, 11px/700 word plus a 14px icon. Pass: 30% signal wash with ink text. Fail: 10% destructive wash, destructive text. Pending: 10% amber wash, amber text.
-- **Threat tag:** hairline-bordered 11px muted code (T1 to T10) with a tooltip.
-- **Network chip:** hairline pill on the shell with a signal dot.
+- **Chain chip:** in the header, a fully round 1px outline chip with a signal-mint dot and the chain name in muted ink.
+- **Threat chip:** a 24px square-ish outlined chip with the threat id (T1–T8) in muted ink; opens a popover on hover, focus or tap.
+- **Status badge:** a 8px state-colour dot plus the status word in the same state colour, 14px semibold.
 
 ### Cards / Containers
-- **Trade article:** paper, 12px radius, hairline border, header shadow, overflow clipped so the shell head fills the top.
-- **Tables and form panels:** paper, 9px radius, hairline border, resting shadow.
-- **Internal Padding:** 20px mobile, 28px desktop for the trade document; 16px to 20px for panels.
+- **Corner Style:** 16px for glass panels, 12px for the trade article.
+- **Background:** glass tint at 56% alpha with an 18px blur and 1.5 saturation (dark: 62% alpha).
+- **Shadow Strategy:** glass rim (see Elevation).
+- **Border:** 1px white rim at 70% (dark: rim at 12%).
+- **Internal Padding:** 12–16px on the stage rail, 20px on intro cards, 20–28px on trade panels.
 
 ### Inputs / Fields
-- **Style:** 36px tall, 6px radius, field-stroke border, ground fill, 14px text on desktop (16px on mobile to avoid zoom). Address and amount fields render their value in mono.
-- **Focus:** 2px ring-green ring with 2px offset.
+- **Style:** 36px tall, 6px radius, 1px field-stroke border; on the intro the field wears the glass material.
+- **Focus:** 2px cobalt ring with a 2px offset. Caret is cobalt.
 - **Disabled:** 50% opacity, not-allowed cursor.
 
 ### Navigation
-Sticky 56px vault-green band. Mark plus "CleanHandover" (17px/600) left, three text links (14px/500, shell-muted; active and hover turn shell-foreground, active gains a 10% light fill, 6px radius). Right: network chip, theme toggle, connect wallet. Below md the links move into a right-side sheet on paper.
+- **Header:** a light glass band, 56px, sticky, white at 72% with a 16px blur. Wordmark is the brand mark (a rounded square with a green tick) plus "CleanHandover" in Saira 19px. Nav items are 14px medium in muted ink; the current item gets a cobalt 10% tint (not a token; carried in the sidecar snippet) and cobalt text. Right side: chain chip, guide button, theme toggle, Kết nối ví (cobalt, or a mono address with a signal dot when connected).
+- **Mobile:** nav collapses into a 280px right sheet; current item uses the accent wash.
+
+### Deep Shell Band
+The top of a trade: a 135° gradient from shell-deep at 80% to shell-bright at 72%, with a white highlight fading down over the top 40%, a 16px blur and 1.4 saturation. It carries the trade title, the state pill (filled with the lifecycle colour, or red "Bàn giao bị khóa"), the role and price line, and the lifecycle rail. The same band in the header flips its shell tokens to white (the light-shell override).
 
 ### Lifecycle Rail
-Four equal columns on the shell (Niêm yết, Chuẩn bị ví, Nạp tiền, Hoàn tất). Done steps: 55% shell-foreground bar and a tick (a lock for the funding step while frozen). Current step: solid shell-foreground bar with a 2px translucent ring, a dot and 600 weight. A blocked step (wallet tampered after funding) turns the bar and dot destructive and appends "(bị khóa)". Future steps: 15% bar, shell-muted label. Colour transitions over 500ms.
+Four equal columns. Each step is a 6px rounded bar plus a 13px label in shell ice. Done steps are ice at 55% with a tick (a lock on the funded step while frozen); the current step is solid ice with a 2px ring and a dot; future steps are ice at 15% with shell-mist text. A cancelled trade shows an X and "Đã hủy" at the step where it stopped; a blocked handover shows a lock and "Bị khóa". Colour changes take 500ms.
 
-### Audit Report
-Title and "x/y điều kiện đạt" count on the left, the seal on the right. The seal is a solid, non-button block: signal fill with a shield-check and the clean label when everything passes; 10% destructive wash with a shield-alert and "n điểm chưa đạt" otherwise. Findings sit between top and bottom hairlines in a 92px verdict column plus content column; failing findings come first with their numbered fix steps open (indented behind a hairline, each copyable value in a full-width copy chip), then pending, then passed findings collapsed behind a signal-disc disclosure.
+### Stage Rail (intro)
+A 16px glass panel under the vault with four buttons. Each has a 4px track that fills with the step's lifecycle colour; the current step fills over 3600ms with ease-out, other steps snap in 300ms. The current button gets a lab-white 80% ground and small shadow; its label takes the lifecycle colour, done labels go ink, future labels muted. Below, a live region repeats the current step name in its colour and what the contract checks there. Clicking a step jumps the scene and pauses autoplay for 9 seconds.
 
-### Copy Chip
-Full value in 12.5px mono on a 60% muted wash, truncated with a title, joined to a paper "Sao chép" button by a hairline; confirms with a green tick for 1.5s.
+### Audit Report and Verdicts
+A ruled list. The header pairs the report title and a pass count with a seal. Failing findings come first with their fix steps open; passed conditions and contract-will-do items collapse into groups. Each finding is a 112px verdict column plus the condition, an info popover and a threat chip.
+- **ĐẠT:** signal mint at 30% with ink text (the tints live in the sidecar; the frontmatter carries text colour only) and a circle-check icon.
+- **CHƯA ĐẠT:** backdoor red at 10% with red text and a circle-x icon.
+- **HỢP ĐỒNG LÀM:** muted wash with ink at 80% and a cog icon.
+- **Seal:** a round icon well (signal 25% with a shield-check, or red 10% with a shield-alert) plus the verdict in 18px bold. After completion the clean seal grows to a 48px well with a 4px mint ring and a 28px verdict.
+- **State bands** under the shell: funded sky at 10% (lock), done green at 10% (circle-check), red at 10% with role="alert" when the wallet was touched after funding, muted for cancelled.
 
-### State Band
-Full-width band under the shell head, 10% wash of the state colour, 20px icon plus a bold state sentence and one line of consequence: frozen (ice-blue, lock), tampered (destructive, lock, role="alert"), completed (green, check), cancelled (muted, ban).
+### Vault Scene (signature)
+A transparent WebGL canvas (fov 34, camera z 8.2, pulled back on narrow screens) showing a glass safe: a rounded cube in transmission glass (thickness 0.9, IOR 1.35, chromatic aberration 0.02, tint #eef4ff, attenuation #a9c8ff at 3.2, refracting a #f1f6ff background), a stage-coloured rim shell, an emissive core with a cobalt wireframe cage, a chrome door ring and a dial with six navy spokes that turns 270° once funded. Around it: a rose guard ring and a crimson foreign module (stage 0), a clear-coated cobalt escrow slab (stages 1–2), a violet coin (stage 2), two bronze seller keys orbiting until stage 3, and a cobalt buyer key that docks in the door at stage 3. A sky frost layer at 22% appears while funded.
 
-### Confirm Dialog
-Every money-moving or irreversible action opens a recap dialog first: a title, a ledger of exactly what is paid, locked, transferred or refunded, an optional acknowledgement checkbox that gates the action, "Quay lại" and an action button that repeats the amount. Cancels use the destructive action style.
+Labels are glass vault tags (fully round, glass tint at 78%, 10px blur, 12px semibold, a 6px dot whose colour is the tone): neutral "Chìa người bán", "Chìa người mua"; bad "Guard", "Module lạ"; blue "Hợp đồng ký quỹ", "Tiền người mua"; good "Người mua là owner duy nhất". Two stamps are solid fills in Saira: red "2 cửa hậu" with a warning triangle at stage 0, green "VÍ SẠCH" with a circle-check at stage 3. A tag is shown only while its claim is true for the current stage; it fades over 450ms.
+
+**Motion.** The scene advances one stage every 3.6s (0 → 1 → 2 → 3 → 0). Objects ease toward their stage targets with exponential damping (rate 3.2); rim and core colours lerp at rate 3. The whole safe sways gently (±0.32 rad), floats, and the seller keys orbit at 0.6 rad/s. `?stage=0..3` in the URL pins the scene and the rail to one stage with no loop, for screenshots and video. Under prefers-reduced-motion the scene rests at stage 3 (the clean "VÍ SẠCH" state) with no loop, no sway, no float, no orbit, and the lab fields stop drifting. Without WebGL, a flat glass tile with the brand mark tinted in the current stage colour stands in.
+
+### Lab Backdrop
+Fixed behind the page: lab-white ground, a 44px cobalt grid at 6% masked by an ellipse centred high on the page, and five fully round light fields (sky and periwinkle blues, 24–52vw, 70px blur, 40–55% opacity, 28% in dark) drifting 6vw / 4vh with a 12% scale over 26–38s, ease-in-out, alternating.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** keep signal green for pass only: clean seal, ĐẠT pill, passed disc, live dots.
-- **Do** fill the shell status pill with the state's own st-* colour, and use the same colour for that state's dot and band.
-- **Do** light the current lifecycle step in shell-foreground with a ring, and turn a blocked step destructive with a word, not just a colour.
-- **Do** build the trade page as one article divided by hairline rules: shell head, state band, main column, ruled aside.
-- **Do** route every deposit, finalize, cancel and refund through a recap dialog that names the amount and addresses.
-- **Do** put every cancel option under the single "Lựa chọn hủy giao dịch" disclosure, below the primary action.
-- **Do** set addresses as nowrap mono runs inside sans sentences, with copy and Etherscan links.
-- **Do** list failing findings first with concrete fix steps open, and collapse passed ones.
+- **Do** build every container from the glass material: glass tint at 56%, 18px blur, 1.5 saturation, white 70% rim, glass rim shadow.
+- **Do** keep cobalt as the single action colour and give only the main call to action the cobalt under-glow.
+- **Do** pair every verdict and lifecycle colour with an icon and a Vietnamese word.
+- **Do** show a scene label or stamp only while its claim is true for the current stage.
+- **Do** keep the four-stage order and colours (slate, amber, sky, green) identical across the vault, the stage rail and the lifecycle rail.
+- **Do** set addresses, hashes, amounts and ids in JetBrains Mono with tabular figures.
+- **Do** honour prefers-reduced-motion by resting at the clean stage and stopping every loop.
 
 ### Don't:
-- **Don't** use signal green for buttons, links, headings or decoration.
-- **Don't** stack cards inside the trade document or give inner sections their own shadow.
-- **Don't** set prose, labels or headings in mono; mono is for data values only.
-- **Don't** put eyebrow or kicker labels above headings.
-- **Don't** let money move from a single click without the recap dialog.
-- **Don't** show status, verdict or step state by colour alone.
-- **Don't** scatter cancel buttons beside the primary action.
+- **Don't** frost a verdict: stamps, pills, seals and status pills are never translucent glass.
+- **Don't** use a state colour (green, red, amber, sky) for a primary action or for decoration.
+- **Don't** set body copy, buttons or labels in Saira.
+- **Don't** make the dark theme the default; it is a secondary toggle.
+- **Don't** use hard-offset shadows; depth comes from the glass rim and soft, negative-spread drops.

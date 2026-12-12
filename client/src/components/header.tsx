@@ -19,8 +19,8 @@ const navItems = [
 export function Mark({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" className={className} aria-hidden fill="none">
-      <rect x="2.5" y="2.5" width="19" height="19" rx="5" stroke="currentColor" strokeWidth="2" />
-      <path d="M7.5 12.5l3 3 6-7" stroke="hsl(var(--signal))" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+      <rect x="2.5" y="2.5" width="19" height="19" rx="5" fill="currentColor" fillOpacity=".12" stroke="currentColor" strokeWidth="2" />
+      <path d="M7.5 12.5l3 3 6-7" stroke="hsl(var(--success))" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -32,18 +32,18 @@ export function Header() {
   const active = (href: string) => location === href || location.startsWith(href + "/") || (href === "/trades" && location.startsWith("/trade/"));
 
   return (
-    <header className="sticky top-0 z-50 bg-shell text-shell-foreground shadow-md">
+    <header className="shell-light sticky top-0 z-50 bg-shell text-shell-foreground">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4">
         <div className="flex items-center gap-8">
           <Link href="/" className="flex items-center gap-2 font-semibold tracking-tight">
-            <Mark className="h-6 w-6" />
-            <span className="text-[17px]">CleanHandover</span>
+            <Mark className="h-6 w-6 text-primary" />
+            <span className="font-display text-[19px] font-semibold tracking-tight">CleanHandover</span>
           </Link>
           <nav className="hidden items-center gap-1 md:flex" aria-label="Chính">
             {navItems.map((item) => (
               <Link key={item.href} href={item.href} aria-current={active(item.href) ? "page" : undefined}
                 className={cn("rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
-                  active(item.href) ? "bg-shell-foreground/10 text-shell-foreground" : "text-shell-muted hover:text-shell-foreground")}>
+                  active(item.href) ? "bg-primary/10 text-primary" : "text-shell-muted hover:text-shell-foreground")}>
                 {item.label}
               </Link>
             ))}

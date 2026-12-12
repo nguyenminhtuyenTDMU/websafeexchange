@@ -1,7 +1,7 @@
 import { hardhat, sepolia } from "wagmi/chains";
 
 // VITE_CHAIN=local: chạy với node Hardhat trên máy để kiểm thử đầu-cuối (script/e2e). Mặc định là Sepolia.
-const LOCAL = import.meta.env.VITE_CHAIN === "local";
+export const LOCAL = import.meta.env.VITE_CHAIN === "local";
 
 export const CHAIN = LOCAL ? hardhat : sepolia;
 

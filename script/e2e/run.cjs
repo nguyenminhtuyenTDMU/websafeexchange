@@ -49,7 +49,10 @@ const errors = [];
 async function shot(page, name) {
   const file = path.join(OUT, `${String(++step).padStart(2, "0")}-${name}.png`);
   await page.waitForTimeout(400);
+  // thông báo nổi (toast) che cột bên phải: ẩn tạm khi chụp
+  const hide = await page.addStyleTag({ content: "[role=region][tabindex=\"-1\"], ol[tabindex=\"-1\"], [data-swipe-direction] { display: none !important; }" });
   await page.screenshot({ path: file, fullPage: true });
+  await hide.evaluate((el) => el.remove());
   console.log("  ảnh:", path.basename(file));
 }
 async function newRole(browser, account, label) {
@@ -153,6 +156,12 @@ async function enableModuleAsSeller() {
     await buyer.getByText("Ví sạch").waitFor();
     await buyer.getByText("Owner hiện tại").waitFor();
     await shot(buyer, "kiem-tra-vi");
+
+    console.log("Trang giới thiệu");
+    await buyer.goto(`${APP}/?noguide&stage=0#/`);
+    await buyer.getByText("Module lạ").waitFor();
+    await buyer.waitForTimeout(2500);
+    await shot(buyer, "gioi-thieu");
 
     // Đối chiếu trên chuỗi
     const provider = new ethers.JsonRpcProvider(RPC);

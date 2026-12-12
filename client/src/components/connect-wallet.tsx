@@ -4,7 +4,7 @@ import { Check, Copy, LogOut, Wallet } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { shortAddr } from "@/lib/format";
 
-const btn = "inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-sm font-semibold transition-colors";
+const btn = "inline-flex items-center gap-2 whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-semibold transition-colors";
 
 export function ConnectWallet() {
   const { address, isConnected } = useAccount();
@@ -35,8 +35,8 @@ export function ConnectWallet() {
 
   return (
     <button type="button" onClick={() => connect({ connector: connectors[0] })} disabled={isPending}
-      className={`${btn} bg-shell-foreground text-shell hover:bg-shell-foreground/90 disabled:opacity-60`}>
-      <Wallet className="h-4 w-4" />{isPending ? "Đang kết nối…" : "Kết nối ví"}
+      className={`${btn} bg-primary text-primary-foreground shadow-[0_6px_16px_-8px_hsl(var(--primary)/.8)] hover:bg-primary/90 disabled:opacity-60`}>
+      <Wallet className="h-4 w-4" aria-hidden /><span className="sr-only sm:not-sr-only">{isPending ? "Đang kết nối…" : "Kết nối ví"}</span>
     </button>
   );
 }
