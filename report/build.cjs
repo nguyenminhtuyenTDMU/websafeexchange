@@ -114,7 +114,7 @@ function render(items) {
     else if (it.h3) out.push(new Paragraph({ heading: HeadingLevel.HEADING_3, children: [new TextRun(it.h3)] }));
     else if (it.h4) out.push(new Paragraph({ heading: HeadingLevel.HEADING_4, children: [new TextRun(it.h4)] }));
     else if (it.p) out.push(P(it.p));
-    else if (it.ul) it.ul.forEach((t) => out.push(new Paragraph({ numbering: { reference: 'dash', level: 0 }, alignment: AlignmentType.JUSTIFIED, spacing: SPACING, children: runs(t) })));
+    else if (it.ul) it.ul.forEach((t) => out.push(P(/^[a-zà-ỹđ]{2,}/.test(t) ? t[0].toUpperCase() + t.slice(1) : t))); // không dùng gạch/chấm đầu dòng: mỗi ý là một đoạn thụt đầu dòng
     else if (it.fig) out.push(...figure(it));
     else if (it.table) out.push(...table(it));
   }
