@@ -8,7 +8,12 @@ const front = {
     'Nếu có gì sai, tôi xin hoàn toàn chịu trách nhiệm.',
   ],
   camOn: [
-    '[Bạn tự viết phần này bằng lời của mình. Gợi ý: cảm ơn thầy hướng dẫn, quý thầy cô Viện Công nghệ số, Trường Đại học Thủ Dầu Một, gia đình và bạn bè.]',
+    'Để hoàn thành báo cáo tốt nghiệp này, em đã nhận được nhiều sự giúp đỡ từ thầy cô, gia đình và bạn bè.',
+    'Trước hết, em xin gửi lời cảm ơn chân thành đến thầy ThS. Hồ Đắc Hưng, người đã trực tiếp hướng dẫn em trong suốt quá trình thực hiện đề tài. Những góp ý của thầy, từ lúc chọn hướng nghiên cứu đến khi chỉnh sửa từng phần của báo cáo, đã giúp em nhìn ra nhiều thiếu sót và hoàn thiện đề tài tốt hơn.',
+    'Em xin cảm ơn quý thầy cô Viện Công nghệ số, Trường Đại học Thủ Dầu Một đã truyền đạt kiến thức và tạo điều kiện cho em trong những năm học tập tại trường. Nền tảng đó là cơ sở để em tự tìm hiểu một lĩnh vực còn mới như hợp đồng thông minh và ví đa chữ ký.',
+    'Em cũng xin cảm ơn gia đình đã luôn ủng hộ, động viên em, và cảm ơn các bạn trong lớp D21HTTT01 đã chia sẻ, góp ý trong quá trình làm đề tài.',
+    'Do thời gian và kiến thức còn hạn chế, báo cáo khó tránh khỏi thiếu sót. Em rất mong nhận được ý kiến đóng góp của quý thầy cô để em hoàn thiện hơn.',
+    'Em xin chân thành cảm ơn!',
   ],
   tomTat: [
     'Ví đa chữ ký Safe đang được nhiều tổ chức dùng để quản lý tài sản và quyền quản trị trên Ethereum. Khi cần chuyển giao một ví như vậy cho người khác, hai bên thường phải tin nhau hoặc nhờ một bên trung gian, trong khi người bán có thể để lại cửa hậu như owner phụ, module, guard hay fallback handler độc mà người mua khó phát hiện.',

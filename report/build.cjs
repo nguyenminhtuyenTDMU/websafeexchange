@@ -138,6 +138,8 @@ const front = [
   signLine('Nguyễn Minh Tuyền', { bold: true }, 1440),
   pageBreak(),
   frontTitle('LỜI CẢM ƠN'), ...C.front.camOn.map((t) => P(t)),
+  signLine('Sinh viên thực hiện', { bold: true }, 480),
+  signLine('Nguyễn Minh Tuyền', { bold: true }, 1440),
   pageBreak(),
   frontTitle('TÓM TẮT'), ...C.front.tomTat.map((t) => P(t)),
   pageBreak(),
