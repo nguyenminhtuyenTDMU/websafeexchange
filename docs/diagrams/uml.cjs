@@ -108,7 +108,7 @@ function usecase() {
     ['UC08', 'Tra cứu giao dịch'],
   ];
   const CX = 330, Y0 = 60, DY = 62;
-  const top = Y0 - 50, bot = Y0 + (ucs.length - 1) * DY + 40;
+  const top = Y0 - 50, bot = Y0 + (ucs.length - 1) * DY + 62;
   const c = [pt(L, CX - 150, top), pt(L, CX + 150, top), pt(L, CX + 150, bot), pt(L, CX - 150, bot)];
   for (let i = 0; i < 4; i++) L.push(`  ${c[i]} -> ${c[(i + 1) % 4]} [arrowhead=none, color="#555555"];`);
   text(L, CX, top + 14, 'Hệ thống CleanHandover', ', fontsize=12');

@@ -4,8 +4,8 @@ digraph "usecase" {
   edge [fontname="Arial", fontsize=10, arrowsize=0.7];
   p0 [shape=point, width=0, height=0, label="", pos="180.0,-10.0!"];
   p1 [shape=point, width=0, height=0, label="", pos="480.0,-10.0!"];
-  p2 [shape=point, width=0, height=0, label="", pos="480.0,-534.0!"];
-  p3 [shape=point, width=0, height=0, label="", pos="180.0,-534.0!"];
+  p2 [shape=point, width=0, height=0, label="", pos="480.0,-556.0!"];
+  p3 [shape=point, width=0, height=0, label="", pos="180.0,-556.0!"];
   p0 -> p1 [arrowhead=none, color="#555555"];
   p1 -> p2 [arrowhead=none, color="#555555"];
   p2 -> p3 [arrowhead=none, color="#555555"];
