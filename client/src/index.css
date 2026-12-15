@@ -10,7 +10,10 @@
   --elevate-1: hsl(221 83% 48% / .05);
   --elevate-2: hsl(221 83% 48% / .10);
 
-  --background: 216 50% 97%;
+  --background: 216 30% 97.5%;
+  --backdrop-floor: 217 26% 92%;
+  --key-light: 212 100% 86%;
+  --key-alpha: .55;
   --foreground: 224 42% 11%;
   --border: 216 38% 86%;
   --card: 0 0% 100%;
@@ -95,6 +98,9 @@
   --elevate-2: hsl(214 100% 97% / .10);
 
   --background: 224 45% 7%;
+  --backdrop-floor: 225 50% 4%;
+  --key-light: 216 90% 50%;
+  --key-alpha: .14;
   --foreground: 214 60% 94%;
   --border: 222 30% 20%;
   --card: 224 40% 12%;
@@ -310,44 +316,28 @@
 }
 
 /* ── Lab backdrop: cool white with a faint measuring grid and drifting light fields ── */
+/* Phông studio: nền gần trắng hơi lạnh, sáng ở trên và tối dần xuống sàn như phông chụp sản phẩm,
+   một nguồn sáng duy nhất phía sau két 3D, và lưới đo mảnh chỉ quanh vùng nội dung. */
 .lab-backdrop {
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
   overflow: hidden;
-  background: hsl(var(--background));
+  background:
+    radial-gradient(48vw 42vw at 74% 26%, hsl(var(--key-light) / var(--key-alpha)), transparent 70%),
+    linear-gradient(180deg, hsl(var(--background)) 0%, hsl(var(--background)) 35%, hsl(var(--backdrop-floor)) 100%);
 }
 .lab-backdrop::before {
   content: "";
   position: absolute;
   inset: 0;
   background-image:
-    linear-gradient(hsl(222 84% 47% / .06) 1px, transparent 1px),
-    linear-gradient(90deg, hsl(222 84% 47% / .06) 1px, transparent 1px);
+    linear-gradient(hsl(222 84% 47% / .05) 1px, transparent 1px),
+    linear-gradient(90deg, hsl(222 84% 47% / .05) 1px, transparent 1px);
   background-size: 44px 44px;
-  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 30%, #000 30%, transparent 85%);
-  mask-image: radial-gradient(ellipse 80% 70% at 50% 30%, #000 30%, transparent 85%);
-}
-.lab-field {
-  position: absolute;
-  border-radius: 9999px;
-  filter: blur(70px);
-  opacity: .55;
-  will-change: transform;
-}
-.dark .lab-field { opacity: .28; }
-.lab-field--a { width: 52vw; height: 52vw; left: -14vw; top: -18vw; background: hsl(208 100% 82%); animation: lab-drift 26s ease-in-out infinite alternate; }
-.lab-field--b { width: 40vw; height: 40vw; right: -10vw; top: 18vh; background: hsl(228 100% 86%); animation: lab-drift 32s ease-in-out -8s infinite alternate-reverse; }
-.lab-field--c { width: 34vw; height: 34vw; left: 30vw; bottom: -20vw; background: hsl(190 90% 84%); animation: lab-drift 38s ease-in-out -14s infinite alternate; }
-.lab-field--d { width: 30vw; height: 30vw; right: 18vw; top: 52vh; background: hsl(214 100% 74%); opacity: .45; animation: lab-drift 30s ease-in-out -4s infinite alternate-reverse; }
-.lab-field--e { width: 24vw; height: 24vw; left: 8vw; top: 46vh; background: hsl(199 95% 78%); opacity: .4; animation: lab-drift 34s ease-in-out -20s infinite alternate; }
-@keyframes lab-drift {
-  from { transform: translate3d(0, 0, 0) scale(1); }
-  to { transform: translate3d(6vw, 4vh, 0) scale(1.12); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .lab-field { animation: none; }
+  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 28%, #000 25%, transparent 80%);
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 28%, #000 25%, transparent 80%);
 }
 
 /* ── Vault scene labels: small glass chips that follow the 3D objects ── */

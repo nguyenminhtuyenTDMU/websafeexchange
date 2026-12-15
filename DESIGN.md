@@ -5,7 +5,7 @@ colors:
   cobalt: "hsl(222 84% 47%)"
   cobalt-foreground: "hsl(0 0% 100%)"
   focus-ring: "hsl(222 84% 52%)"
-  lab-white: "hsl(216 50% 97%)"
+  lab-white: "hsl(216 30% 97.5%)"
   ink: "hsl(224 42% 11%)"
   paper: "hsl(0 0% 100%)"
   hairline: "hsl(216 38% 86%)"
@@ -210,14 +210,14 @@ components:
 
 **Creative North Star: "The Glass Vault in a White Lab"**
 
-CleanHandover is a cool white laboratory where a wallet handover is something you watch happen to an object. The ground is a pale blue-white (lab-white) with a faint 44px measuring grid that fades out toward the edges, and five large blurred light fields drift slowly behind everything. On that ground sit frosted blue glass panels: translucent, blurred, lit from a white top rim. The one object with real depth is a 3D glass safe on the intro page, which sheds the seller's keys and two backdoors, takes the buyer's key and turns its rim green under a solid "CLEAN WALLET" stamp.
+CleanHandover is a cool white laboratory where a wallet handover is something you watch happen to an object. The ground is a pale blue-white (lab-white) with a faint 44px measuring grid that fades out toward the edges, and the ground falls off gently toward the bottom like a studio sweep, with a single soft key light behind the 3D safe. On that ground sit frosted blue glass panels: translucent, blurred, lit from a white top rim. The one object with real depth is a 3D glass safe on the intro page, which sheds the seller's keys and two backdoors, takes the buyer's key and turns its rim green under a solid "CLEAN WALLET" stamp.
 
 The working screens (trade, check, sell, history) carry the same material with less spectacle: a light glass header band, a deep blue glass band across the top of a trade, an audit report and a terms ledger in glass. Cobalt is the only action colour. Everything that states a verdict or a lifecycle state is opaque, named in words and carries an icon, so the glass never makes truth hard to read.
 
 The light theme is the primary world; a dark theme exists as a secondary toggle with the same token names. The system rejects the dark neon crypto landing and the flat fintech dashboard.
 
 **Key Characteristics:**
-- White lab ground with a masked measuring grid and slow drifting light fields.
+- Studio-sweep lab ground (light top, cooler floor) with a masked measuring grid and one key light behind the safe.
 - Frosted blue glass for every container: 18px blur, 1.5 saturation, white rim, soft blue-tinted shadow.
 - Cobalt as the single action colour; green, red, amber and sky reserved for verdicts and lifecycle states.
 - Saira for display and stamps, Be Vietnam Pro for all interface text, JetBrains Mono for addresses, hashes and amounts.
@@ -248,7 +248,7 @@ A cool blue-white palette: one cobalt action colour, a deep cobalt glass band, a
   - **Cancel Grey** (st-cancel): CANCELLED.
 
 ### Neutral
-- **Lab White** (lab-white): the page ground under the grid and light fields.
+- **Lab White** (lab-white): the top of the page ground; it falls off to a cooler floor tone toward the bottom.
 - **Ink** (ink): body text and headings.
 - **Paper** (paper): text on filled pills and stamps; popover ground.
 - **Glass Tint** (glass-tint): the base of the glass material, always used at 56% alpha (78% on vault tags).
@@ -320,7 +320,7 @@ Depth is material, not stacking. The page has three planes: the lab backdrop (gr
 
 ## Shapes
 
-Corners are gently rounded and grow with the size of the surface: 3px on verdict pills, 6px on buttons, inputs and nav items, 12px on the trade article and shadcn cards, 16px on glass panels and the stage rail, 24px on the flat fallback vault tile, fully round on status pills, vault tags, stamps, dots and light fields. The 3D safe itself is a rounded box (radius 0.22 on a 2.3 unit cube) with a thicker rounded rim shell. Borders are 1px hairlines; glass rims are white at 70%. Vault stamps use a 1.5px border in their own fill colour.
+Corners are gently rounded and grow with the size of the surface: 3px on verdict pills, 6px on buttons, inputs and nav items, 12px on the trade article and shadcn cards, 16px on glass panels and the stage rail, 24px on the flat fallback vault tile, fully round on status pills, vault tags, stamps and dots. The 3D safe itself is a rounded box (radius 0.22 on a 2.3 unit cube) with a thicker rounded rim shell. Borders are 1px hairlines; glass rims are white at 70%. Vault stamps use a 1.5px border in their own fill colour.
 
 ## Components
 
@@ -376,10 +376,10 @@ A transparent WebGL canvas (fov 34, camera z 8.2, pulled back on narrow screens)
 
 Labels are glass vault tags (fully round, glass tint at 78%, 10px blur, 12px semibold, a 6px dot whose colour is the tone): labels inside the 3D scene are in English: neutral "Seller keys", "Buyer key"; bad "Guard", "Foreign module"; blue "Escrow contract", "Buyer's payment"; good "Buyer is the only owner". Two stamps are solid fills in Saira: red "2 backdoors" with a warning triangle at stage 0, green "CLEAN WALLET" with a circle-check at stage 3. A tag is shown only while its claim is true for the current stage; it fades over 450ms.
 
-**Motion.** The scene advances one stage every 3.6s (0 → 1 → 2 → 3 → 0). Objects ease toward their stage targets with exponential damping (rate 3.2); rim and core colours lerp at rate 3. The whole safe sways gently (±0.32 rad), floats, and the seller keys orbit at 0.6 rad/s. `?stage=0..3` in the URL pins the scene and the rail to one stage with no loop, for screenshots and video. Under prefers-reduced-motion the scene rests at stage 3 (the clean "CLEAN WALLET" state) with no loop, no sway, no float, no orbit, and the lab fields stop drifting. A transparent WebP poster captured from the scene itself (stage 0, or stage 3 under reduced motion) shows instantly and crossfades to the live canvas once it has drawn its first frames; without WebGL the poster simply stays. The home page is kept mounted (hidden, frame loop stopped) after the first visit, so returning to it shows the scene immediately with no rebuild.
+**Motion.** The scene advances one stage every 3.6s (0 → 1 → 2 → 3 → 0). Objects ease toward their stage targets with exponential damping (rate 3.2); rim and core colours lerp at rate 3. The whole safe sways gently (±0.32 rad), floats, and the seller keys orbit at 0.6 rad/s. `?stage=0..3` in the URL pins the scene and the rail to one stage with no loop, for screenshots and video. Under prefers-reduced-motion the scene rests at stage 3 (the clean "CLEAN WALLET" state) with no loop, no sway, no float, no orbit. A transparent WebP poster captured from the scene itself (stage 0, or stage 3 under reduced motion) shows instantly and crossfades to the live canvas once it has drawn its first frames; without WebGL the poster simply stays. The home page is kept mounted (hidden, frame loop stopped) after the first visit, so returning to it shows the scene immediately with no rebuild.
 
 ### Lab Backdrop
-Fixed behind the page: lab-white ground, a 44px cobalt grid at 6% masked by an ellipse centred high on the page, and five fully round light fields (sky and periwinkle blues, 24–52vw, 70px blur, 40–55% opacity, 28% in dark) drifting 6vw / 4vh with a 12% scale over 26–38s, ease-in-out, alternating.
+Fixed behind the page, static: a vertical studio sweep from lab-white (216 30% 97.5%, held for the top 35%) down to a cooler floor (217 26% 92%); one key light, a radial gradient 48vw × 42vw centred at 74% / 26% (behind the 3D safe), sky blue 212 100% 86% at 55% fading to nothing at 70% (dark: 216 90% 50% at 14%); and a 44px cobalt grid at 5% masked by an ellipse centred high on the page. One light source with a purpose, never several drifting blobs: scattered blurred fields read as stains on sparse screens.
 
 ## Do's and Don'ts
 

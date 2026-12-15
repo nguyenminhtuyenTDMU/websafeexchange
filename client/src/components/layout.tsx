@@ -26,9 +26,7 @@ function WrongNetwork() {
 export function Layout({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-screen flex-col">
-      <div className="lab-backdrop" aria-hidden>
-        <span className="lab-field lab-field--a" /><span className="lab-field lab-field--b" /><span className="lab-field lab-field--c" /><span className="lab-field lab-field--d" /><span className="lab-field lab-field--e" />
-      </div>
+      <div className="lab-backdrop" aria-hidden />
       <Header />
       <WrongNetwork />
       <main className="flex-1">{children}</main>
