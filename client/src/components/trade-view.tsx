@@ -9,6 +9,7 @@ import {
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Addr, AssetLabel, AuditReport, CopyChip, ExternalLinkText, InfoTip, LifecycleRail, stepsDone } from "@/components/common";
 import { completedChecks, fundedChecks, readinessChecks } from "@/lib/conditions";
+import { SafePrepare } from "@/components/safe-prepare";
 import type { AssetSpec, TradeData } from "@/lib/escrow";
 import { ESCROW, explorerTx } from "@/lib/config";
 import { dateTime, eth, isExpired, shortAddr, STATUS_LABEL } from "@/lib/format";
@@ -132,7 +133,8 @@ function NextAction({ t, role, send, busy }: { t: TradeData; role: Role; send: S
         <h3 className="font-semibold">{ready ? "Ví đã sẵn sàng, chờ người mua nạp tiền" : "Đưa ví về trạng thái sẵn sàng"}</h3>
         <Note>{ready
           ? "Từ lúc người mua nạp tiền, đừng thực hiện giao dịch nào với ví: một giao dịch bất kỳ cho người mua quyền hủy."
-          : "Xử lý các điểm chưa đạt trong báo cáo ở trên. Người mua chỉ nạp được tiền khi ví đã sẵn sàng."}</Note>
+          : "Xử lý các điểm chưa đạt ngay bên dưới. Người mua chỉ nạp được tiền khi ví đã sẵn sàng."}</Note>
+        {!ready && <SafePrepare wallet={t.wallet} enableEscrow handler={t.allowedFallbackHandler} />}
         <p className="pt-1 text-sm font-medium">Đường dẫn cho người mua</p>
         <CopyChip value={typeof window !== "undefined" ? window.location.href : ""} />
       </div>
@@ -192,7 +194,7 @@ function NextAction({ t, role, send, busy }: { t: TradeData; role: Role; send: S
   if (role === "seller" && live) cancels.push(
     <Confirm key="s" destructive title="Hủy giao dịch?" action="Hủy giao dịch" onConfirm={() => send("cancelBySeller", [t.id])}
       trigger={<Button variant="outline" disabled={!!busy}>{spin("cancelBySeller")}Hủy giao dịch</Button>}>
-      <p>Ví được giải phóng để niêm yết lại. {refund}</p>
+      <p>Ví được giải phóng để tạo giao dịch mới. {refund}</p>
     </Confirm>);
   if (role === "buyer" && t.status === "OPEN") cancels.push(
     <Confirm key="b" destructive title="Hủy giao dịch?" action="Hủy giao dịch" onConfirm={() => send("cancelByBuyer", [t.id])}
@@ -213,7 +215,7 @@ function NextAction({ t, role, send, busy }: { t: TradeData; role: Role; send: S
           <p className="max-w-prose text-sm text-muted-foreground">
             {t.newOwners.length === 1 ? "Bạn là owner duy nhất" : `${t.newOwners.length} owner mới giữ toàn quyền`} của ví {shortAddr(t.wallet)}, ngưỡng ký {t.threshold.toString()}/{t.newOwners.length}. Owner cũ và hợp đồng ký quỹ đã bị gỡ khỏi ví.
           </p>
-          <ExternalLinkText href={`https://app.safe.global/home?safe=sep:${t.wallet}`}>Mở ví trong Safe{"{"}Wallet{"}"}</ExternalLinkText>
+          <Link href={`/safe/${t.wallet}`} className="inline-block text-sm font-medium text-primary hover:underline">Xem và quản lý ví</Link>
         </section>
       );
     }
@@ -221,7 +223,7 @@ function NextAction({ t, role, send, busy }: { t: TradeData; role: Role; send: S
       <section aria-label="Bước tiếp theo" className="space-y-2">
         <h3 className="font-semibold">Bạn đã nhận {eth(t.price)}</h3>
         <p className="text-sm text-muted-foreground">Tiền đã rút về ví của bạn; quyền kiểm soát ví {shortAddr(t.wallet)} đã chuyển cho bên mua.</p>
-        <Link href="/sell" className="inline-block text-sm font-medium text-primary hover:underline">Niêm yết ví khác</Link>
+        <Link href="/sell" className="inline-block text-sm font-medium text-primary hover:underline">Bán ví khác</Link>
       </section>
     );
     if (t.status === "CANCELLED" && role === "buyer") return <p className="text-sm font-medium">Khoản nạp (nếu có) đã được rút về ví của bạn.</p>;
@@ -331,7 +333,7 @@ export function TradeView({ t, role, timeline, timelineLoaded, send, busy }: {
                 </p>
                 {role !== "viewer" && t.myCredit > 0n ? <NextAction t={t} role={role} send={send} busy={busy} /> : (
                   <p className="flex flex-wrap gap-x-5 gap-y-2 pt-3 text-sm font-medium">
-                    {role === "seller" && <Link href="/sell" className="text-primary hover:underline">Niêm yết lại ví</Link>}
+                    {role === "seller" && <Link href="/sell" className="text-primary hover:underline">Tạo lại giao dịch</Link>}
                     <Link href="/trades" className="text-primary hover:underline">Xem các giao dịch khác</Link>
                   </p>
                 )}

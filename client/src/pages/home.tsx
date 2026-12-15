@@ -16,7 +16,7 @@ import poster3 from "@/assets/vault-stage3.webp";
 const VaultScene = lazy(() => import("@/components/vault-scene"));
 
 const LIFECYCLE = [
-  { step: "Niêm yết", color: "bg-st-listed", text: "text-st-listed", who: "Người bán",
+  { step: "Tạo giao dịch", color: "bg-st-listed", text: "text-st-listed", who: "Người bán",
     checks: "Ví là Safe chính thức, người gọi là owner, tài sản chào bán có thật. Ví lúc này còn có thể giấu module lạ và guard." },
   { step: "Chuẩn bị ví", color: "bg-st-prepare", text: "text-st-prepare", who: "Người bán",
     checks: "Người bán gỡ mọi cửa hậu và bật hợp đồng ký quỹ làm module duy nhất; không guard, không handler lạ." },
@@ -38,7 +38,7 @@ function OpenTrades() {
       {isLoading ? <p className="text-sm text-muted-foreground">Đang quét sự kiện của hợp đồng…</p>
         : open.length === 0 ? (
           <p className="glass rounded-2xl border border-dashed px-4 py-5 text-sm text-muted-foreground">
-            Chưa có giao dịch nào đang mở. <Link href="/sell" className="font-medium text-primary hover:underline">Niêm yết ví đầu tiên</Link>
+            Chưa có giao dịch nào đang mở. <Link href="/sell" className="font-medium text-primary hover:underline">Tạo giao dịch đầu tiên</Link>
           </p>
         ) : (
           <ul className="divide-y overflow-hidden rounded-2xl border bg-card">
@@ -146,7 +146,7 @@ export default function Home({ active = true }: { active?: boolean }) {
             <Button asChild size="lg" className="shadow-[0_10px_24px_-12px_hsl(var(--primary)/.9)]">
               <Link href="/check"><ScanSearch className="mr-1.5 h-4 w-4" />Kiểm tra một ví</Link>
             </Button>
-            <Button asChild size="lg" variant="outline" className="glass"><Link href="/sell">Niêm yết ví của bạn</Link></Button>
+            <Button asChild size="lg" variant="outline" className="glass"><Link href="/safes">Ví Safe của bạn</Link></Button>
           </div>
           <form className="max-w-sm space-y-2" onSubmit={(e) => { e.preventDefault(); if (valid) navigate(`/trade/${id}`); }}>
             <label htmlFor="trade-id" className="text-sm font-medium">Đã có mã giao dịch từ người bán?</label>

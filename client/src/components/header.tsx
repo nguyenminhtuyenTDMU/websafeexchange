@@ -9,9 +9,10 @@ import { cn } from "@/lib/utils";
 import { CHAIN } from "@/lib/config";
 
 const navItems = [
+  { href: "/safes", label: "Ví Safe" },
+  { href: "/sell", label: "Tạo giao dịch" },
   { href: "/trades", label: "Giao dịch" },
   { href: "/check", label: "Kiểm tra ví" },
-  { href: "/sell", label: "Niêm yết ví" },
   { href: "/history", label: "Tra cứu lịch sử" },
 ];
 
@@ -29,7 +30,7 @@ export function Header() {
   const [location] = useLocation();
   const [open, setOpen] = useState(false);
   const guide = useGuide();
-  const active = (href: string) => location === href || location.startsWith(href + "/") || (href === "/trades" && location.startsWith("/trade/"));
+  const active = (href: string) => location === href || location.startsWith(href + "/") || (href === "/trades" && location.startsWith("/trade/")) || (href === "/safes" && location.startsWith("/safe/"));
 
   return (
     <header className="shell-light sticky top-0 z-50 bg-shell text-shell-foreground">

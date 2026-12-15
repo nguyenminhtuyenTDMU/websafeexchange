@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useLocation } from "wouter";
+import { Link, useLocation } from "wouter";
 import { useAccount, useConnect, usePublicClient } from "wagmi";
 import { useQuery } from "@tanstack/react-query";
 import { isAddress, parseEther, parseEventLogs, type Address } from "viem";
@@ -17,6 +17,7 @@ import { TERMS } from "@/lib/conditions";
 import { readSafe } from "@/lib/escrow";
 import { shortAddr } from "@/lib/format";
 import { useEscrowWrite } from "@/hooks/use-escrow-write";
+import { useMySafes } from "@/pages/safes";
 
 type AssetRow = { checkerId: number; token: string; value: string };
 
@@ -39,7 +40,7 @@ function parseAsset(a: AssetRow) {
   return { checkerId: a.checkerId, token, value };
 }
 
-/** Kiểm tra trước khi niêm yết: đọc từ hợp đồng, không tốn gas. */
+/** Kiểm tra trước khi tạo giao dịch: đọc từ hợp đồng, không tốn gas. */
 function usePreflight(wallet: string) {
   const client = usePublicClient();
   const { address: me } = useAccount();
@@ -79,12 +80,13 @@ function Gate({ ok, children }: { ok: boolean; children: React.ReactNode }) {
   );
 }
 
-export default function SellPage() {
+export default function SellPage({ params }: { params?: { wallet?: string } }) {
   const [, navigate] = useLocation();
   const { address: me } = useAccount();
   const { send, busy } = useEscrowWrite();
   const { connect, connectors, isPending: connecting } = useConnect();
-  const [wallet, setWallet] = useState("");
+  const [wallet, setWallet] = useState(params?.wallet ?? "");
+  const mine = useMySafes();
   const [buyer, setBuyer] = useState("");
   const [price, setPrice] = useState("0.001");
   const [deadline, setDeadline] = useState(defaultDeadline);
@@ -157,7 +159,7 @@ export default function SellPage() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-8 px-4 py-8">
-      <PageHeader title="Niêm yết ví Safe" />
+      <PageHeader title="Tạo giao dịch bàn giao ví Safe" />
 
       <form onSubmit={submit} noValidate className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="glass space-y-10 rounded-2xl border p-5 sm:p-7">
@@ -166,6 +168,19 @@ export default function SellPage() {
             <Field id="wallet" label="Địa chỉ ví Safe" error={show("wallet")}>
               <Input id="wallet" value={wallet} onChange={(e) => setWallet(e.target.value)} placeholder="0x…" className="font-mono" aria-invalid={!!show("wallet")} />
             </Field>
+            {me && (
+              <div className="flex flex-wrap items-center gap-2 text-sm">
+                <span className="text-muted-foreground">Ví của tôi:</span>
+                {mine.isLoading ? <Loader2 className="h-4 w-4 animate-spin" aria-label="Đang tìm ví" />
+                  : mine.data?.safes.length ? mine.data.safes.map((x) => (
+                    <button key={x.address} type="button" onClick={() => setWallet(x.address)}
+                      className={cn("rounded-md border px-2 py-0.5 font-mono text-[13px] hover:bg-muted", x.address.toLowerCase() === w.toLowerCase() && "border-primary bg-primary/10")}>
+                      {shortAddr(x.address)}
+                    </button>
+                  ))
+                  : <span>chưa có. <Link href="/safes" className="font-medium text-primary hover:underline">Tạo ví Safe</Link></span>}
+              </div>
+            )}
             <div className={`rounded-lg border bg-card px-4 py-3 ${isAddress(w) ? "" : "hidden"}`}>
               <h3 className="mb-2 text-sm font-semibold">Kiểm tra ví</h3>
               {!isAddress(w) ? null
@@ -288,7 +303,7 @@ export default function SellPage() {
             </dl>
             {me ? (
               <Button type="submit" size="lg" className="w-full" disabled={!!busy}>
-                {busy === "createTrade" && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Niêm yết ví
+                {busy === "createTrade" && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Tạo giao dịch
               </Button>
             ) : (
               <Button type="button" size="lg" className="w-full" disabled={connecting} onClick={() => connect({ connector: connectors[0] })}>

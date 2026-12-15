@@ -43,10 +43,11 @@ EIP-1193), chuyển ví sang mạng Sepolia. Cần một ít Sepolia ETH để t
 
 **Người bán**
 
-1. Tạo hoặc dùng một ví Safe trên Sepolia (app.safe.global) mà mình là owner.
-2. Vào **Niêm yết ví**, nhập địa chỉ ví, địa chỉ người mua, giá, hạn chót và các tài sản chào bán kèm ví; ký giao dịch.
-3. Trang giao dịch hiện báo cáo kiểm tra ví. Làm theo hướng dẫn cho từng điều kiện chưa đạt; thường chỉ cần bật
-   hợp đồng ký quỹ làm module của ví bằng Transaction Builder trong Safe{Wallet}.
+1. Vào **Ví Safe**: tạo ví Safe mới ngay trong dapp, hoặc chọn ví mình đang là owner trong danh sách.
+2. Vào **Tạo giao dịch** (hoặc bấm "Tạo giao dịch với ví này" ở trang ví), nhập địa chỉ ví, địa chỉ người mua, giá, hạn chót và các tài sản chào bán kèm ví; ký giao dịch.
+3. Trang giao dịch hiện báo cáo kiểm tra ví. Bấm nút ở mục **Chuẩn bị ví ngay tại đây** cho từng điều kiện chưa
+   đạt (thường chỉ cần bật hợp đồng ký quỹ làm module). Ví nhiều owner: mỗi owner mở trang ví và bấm **Phê duyệt**,
+   owner cuối cùng bấm **Thực thi**.
 4. Khi báo cáo là "Ví sẵn sàng", gửi đường dẫn giao dịch cho người mua. **Từ lúc người mua nạp tiền, không thực hiện
    giao dịch nào với ví**, nếu không người mua được quyền hủy.
 5. Sau khi bàn giao hoàn tất, bấm **Rút** để nhận tiền về ví.

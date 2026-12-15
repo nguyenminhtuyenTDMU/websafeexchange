@@ -12,7 +12,7 @@ type EscrowFn = "createTrade" | "deposit" | "finalizeHandover" | "cancelBySeller
 
 /** Thông báo theo đúng hành động vừa xong. */
 const DONE: Record<EscrowFn, (value?: bigint) => string> = {
-  createTrade: () => "Đã niêm yết ví",
+  createTrade: () => "Đã tạo giao dịch",
   deposit: (v) => `Đã nạp ${v !== undefined ? formatEther(v) : ""} ETH, ví bắt đầu đóng băng`,
   finalizeHandover: () => "Đã bàn giao ví, tiền được ghi có cho người bán",
   cancelBySeller: () => "Đã hủy giao dịch",

@@ -19,7 +19,7 @@ const base: TradeData = {
 };
 
 const T = (kind: string, block: bigint, b: string, detail?: string) => ({ kind, block, tx: `0x${b.repeat(32)}`, detail });
-const LISTED = [T("Niêm yết", 12093601n, "a1")];
+const LISTED = [T("Tạo giao dịch", 12093601n, "a1")];
 const FUNDED = [...LISTED, T("Người mua nạp tiền", 12094410n, "b2")];
 const safeClean = { ...base.safe!, guard: "0x0000000000000000000000000000000000000000" as const };
 

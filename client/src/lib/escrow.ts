@@ -56,7 +56,7 @@ export type SafeState = Awaited<ReturnType<typeof readSafe>>;
 
 /**
  * Kiểm tra một ví Safe bất kỳ, không cần giao dịch: dùng chính hàm `checkReadiness` của bộ xác minh trên chuỗi,
- * nên kết luận trùng với điều hợp đồng sẽ kiểm tra khi niêm yết và nạp tiền.
+ * nên kết luận trùng với điều hợp đồng sẽ kiểm tra khi tạo giao dịch và nạp tiền.
  * Fallback handler được truyền là handler hiện tại của ví: hợp đồng không tự phán handler nào là hợp lệ mà
  * ghi đúng handler đó vào điều kiện giao dịch, nên ở đây chỉ báo lỗi khi không đọc được handler.
  */
@@ -241,7 +241,7 @@ export async function scanEvents(client: PublicClient) {
         const a = log.args;
         trades.set(a.tradeId!, {
           id: a.tradeId!, seller: a.seller!, buyer: a.buyer!, wallet: a.wallet!, price: a.price!, deadline: a.deadline!,
-          status: "OPEN", events: [{ kind: "Niêm yết", ...base }],
+          status: "OPEN", events: [{ kind: "Tạo giao dịch", ...base }],
         });
         break;
       }

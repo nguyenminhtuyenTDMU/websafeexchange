@@ -31,7 +31,7 @@ const STEPS: { title: string; body: React.ReactNode; visual: React.ReactNode }[]
   },
   {
     title: "Bốn bước của một giao dịch",
-    body: "Người bán niêm yết và chuẩn bị ví. Người mua nạp tiền. Ai cũng bấm hoàn tất được, vì kết quả do hợp đồng quyết định.",
+    body: "Người bán tạo giao dịch cho một người mua xác định và chuẩn bị ví. Người mua nạp tiền. Ai cũng bấm hoàn tất được, vì kết quả do hợp đồng quyết định.",
     visual: (
       <div className="rounded-lg bg-shell px-5 py-6"><LifecycleRail done={2} /></div>
     ),
@@ -99,7 +99,7 @@ export function GuideProvider({ children }: { children: React.ReactNode }) {
                 : !last && <Button variant="ghost" onClick={() => setStep(step - 1)}>Quay lại</Button>}
               {last ? (
                 <>
-                  <Button asChild variant="outline" onClick={close}><Link href="/sell">Niêm yết ví</Link></Button>
+                  <Button asChild variant="outline" onClick={close}><Link href="/sell">Tạo giao dịch</Link></Button>
                   <Button asChild onClick={close}><Link href="/trades">Xem giao dịch</Link></Button>
                 </>
               ) : <Button onClick={() => setStep(step + 1)}>Tiếp</Button>}

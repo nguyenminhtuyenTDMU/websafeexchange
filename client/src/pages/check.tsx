@@ -14,7 +14,7 @@ import { errorMessage } from "@/lib/format";
 
 /**
  * Kiểm tra ví: dán địa chỉ một ví Safe để xem ví có "cửa hậu" nào (module lạ, guard, module guard, fallback handler)
- * trước khi thương lượng, không cần ai niêm yết. Chỉ đọc từ chuỗi, không gửi giao dịch.
+ * trước khi thương lượng, không cần ai tạo giao dịch. Chỉ đọc từ chuỗi, không gửi giao dịch.
  */
 export default function CheckPage({ params }: { params: { address?: string } }) {
   const [, navigate] = useLocation();
@@ -87,9 +87,9 @@ export default function CheckPage({ params }: { params: { address?: string } }) 
             {r.supported && <div className="rounded-lg border bg-card px-5 py-4 shadow-sm text-sm">
               <h3 className="font-semibold">Giao dịch</h3>
               {r.activeTrade > 0n ? (
-                <p className="mt-1">Ví đang được niêm yết ở <Link href={`/trade/${r.activeTrade}`} className="underline underline-offset-4">giao dịch #{r.activeTrade.toString()}</Link>.</p>
+                <p className="mt-1">Ví đang ở <Link href={`/trade/${r.activeTrade}`} className="underline underline-offset-4">giao dịch #{r.activeTrade.toString()}</Link>.</p>
               ) : (
-                <p className="mt-1 text-muted-foreground">Ví chưa được niêm yết. Người bán niêm yết ở trang <Link href="/sell" className="underline underline-offset-4">Niêm yết ví</Link>.</p>
+                <p className="mt-1 text-muted-foreground">Ví chưa có giao dịch nào đang mở. Người bán tạo giao dịch ở trang <Link href="/sell" className="underline underline-offset-4">Tạo giao dịch</Link>.</p>
               )}
               <p className="mt-2"><Link href={`/history/${r.wallet}`} className="underline underline-offset-4">Xem lịch sử bàn giao của ví</Link></p>
             </div>}

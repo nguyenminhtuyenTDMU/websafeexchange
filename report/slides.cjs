@@ -223,11 +223,11 @@ pres.addSection({ title: 'Thiết kế' });
 // ── 8. Dapp ──
 pres.addSection({ title: 'Ứng dụng' });
 {
-  const s = content('Ứng dụng', 'Dapp: trợ lý bàn giao và kiểm tra ví',
-    'Dapp chạy hoàn toàn trong trình duyệt, không có máy chủ. Bên trái là trợ lý của người bán: đọc mặt nạ bit hợp đồng trả về nên giao diện và hợp đồng không thể đánh giá khác nhau; trợ lý chỉ chẩn đoán và hướng dẫn, không tự gửi giao dịch. Bên phải là màn kiểm tra ví: dán một địa chỉ Safe bất kỳ là thấy ví có module lạ, guard hay không, dùng chính hàm checkReadiness của verifier, không cần kết nối ví. Người mua dùng để xem ví trước khi mua và xác nhận lại sau bàn giao.');
+  const s = content('Ứng dụng', 'Dapp: ví Safe, trợ lý bàn giao và kiểm tra ví',
+    'Dapp chạy hoàn toàn trong trình duyệt, không có máy chủ. Bên trái là trợ lý của người bán: đọc mặt nạ bit hợp đồng trả về nên giao diện và hợp đồng không thể đánh giá khác nhau; người dùng tạo ví Safe, xem ví của mình và chuẩn bị ví ngay trong dapp, các owner phê duyệt rồi thực thi bằng approveHash, không cần mở Safe{Wallet}. Bên phải là màn kiểm tra ví: dán một địa chỉ Safe bất kỳ là thấy ví có module lạ, guard hay không, dùng chính hàm checkReadiness của verifier, không cần kết nối ví. Người mua dùng để xem ví trước khi mua và xác nhận lại sau bàn giao.');
   const shadow = { shadow: { type: 'outer', color: '000000', opacity: 0.18, blur: 6, offset: 2, angle: 90 } };
   const shots = [
-    ['02-ban-vua-niem-yet.png', 'Trợ lý: điều kiện nào chưa đạt, khắc phục ra sao'],
+    ['02-ban-vua-tao-gd.png', 'Trợ lý chỉ điều kiện chưa đạt, bấm nút để chuẩn bị ví'],
     ['12-kiem-tra-vi.png', 'Kiểm tra ví sau bàn giao: ví sạch, owner là người mua'],
   ];
   shots.forEach(([f, cap], i) => {
@@ -277,7 +277,7 @@ pres.addSection({ title: 'Kết quả' });
   const rows = [
     ['Bước', 'Gas'],
     ['Bật hợp đồng ký quỹ làm module', '278.413'],
-    ['Niêm yết (createTrade)', '1.501.384'],
+    ['Tạo giao dịch (createTrade)', '1.501.384'],
     ['Nạp tiền (deposit)', '218.536'],
     ['Hoàn tất bàn giao (finalizeHandover)', '429.632'],
     ['Rút tiền (withdraw)', '40.694'],
@@ -301,7 +301,7 @@ pres.addSection({ title: 'Kết quả' });
   n++;
   s.addText('DEMO', { x: M, y: 0.6, w: 9, h: 0.4, fontSize: 14, bold: true, color: C.accent5, charSpacing: 2, margin: 0, isTextBox: true });
   s.addText('nguyenminhtuyentdmu.github.io/websafeexchange', { x: M, y: 1.1, w: 9, h: 0.7, fontSize: 24, bold: true, color: C.background1, margin: 0, isTextBox: true, hyperlink: { url: 'https://nguyenminhtuyentdmu.github.io/websafeexchange/' } });
-  const demo = ['Niêm yết ví, trợ lý chỉ điều kiện chưa đạt', 'Người mua kiểm tra ví rồi nạp tiền: ví bị khóa', 'Hoàn tất: ví sạch, người mua là owner duy nhất', 'Người bán động vào ví sau khi nạp: bàn giao bị chặn, hoàn tiền'];
+  const demo = ['Tạo ví Safe, tạo giao dịch, chuẩn bị ví ngay trong dapp', 'Người mua kiểm tra ví rồi nạp tiền: ví bị khóa', 'Hoàn tất: ví sạch, người mua là owner duy nhất', 'Người bán động vào ví sau khi nạp: bàn giao bị chặn, hoàn tiền'];
   demo.forEach((d, i) => {
     const y = 2.2 + i * 0.6;
     s.addText(String(i + 1), { shape: pres.shapes.OVAL, x: M, y, w: 0.42, h: 0.42, fill: { color: C.accent1 }, color: C.background1, fontSize: 14, bold: true, align: 'center', valign: 'middle', margin: 0, isTextBox: true });
@@ -315,11 +315,11 @@ pres.addSection({ title: 'Kết quả' });
 pres.addSection({ title: 'Kết luận' });
 {
   const s = content('Kết luận', 'Kết luận',
-    'Đạt đủ các mục tiêu đề cương. Hạn chế chính là quyền đã ủy thác ra ngoài ví, như allowance hay chữ ký đã lưu, không phát hiện được bằng cách đọc trạng thái ví; hệ thống chưa được kiểm toán độc lập. Hướng phát triển bám đề cương: hồ sơ uy tín, khu vực niêm yết, mở rộng loại tài sản và loại ví.');
+    'Đạt đủ các mục tiêu đề cương. Hạn chế chính là quyền đã ủy thác ra ngoài ví, như allowance hay chữ ký đã lưu, không phát hiện được bằng cách đọc trạng thái ví; hệ thống chưa được kiểm toán độc lập. Hướng phát triển bám đề cương: niêm yết công khai, hồ sơ uy tín, mở rộng loại tài sản và loại ví.');
   const cols = [
-    ['Đạt được', C.accent1, ['Hợp đồng ký quỹ bàn giao nguyên tử, không khóa quản trị', 'Kiến trúc hai trục, adapter cho Safe', '13 kịch bản tấn công có bằng chứng kiểm chứng', 'Dapp: trợ lý, tra cứu, kiểm tra ví; chạy thật trên Sepolia']],
+    ['Đạt được', C.accent1, ['Hợp đồng ký quỹ bàn giao nguyên tử, không khóa quản trị', 'Kiến trúc hai trục, adapter cho Safe', '13 kịch bản tấn công có bằng chứng kiểm chứng', 'Dapp: ví Safe, trợ lý, tra cứu, kiểm tra ví; chạy trên Sepolia']],
     ['Hạn chế', C.accent2, ['Quyền đã ủy thác ra ngoài ví (allowance, chữ ký đã lưu)', 'Token rebase, thu phí khi chuyển', 'Giới hạn 10 owner, 20 tài sản', 'Chưa kiểm toán độc lập']],
-    ['Hướng phát triển', C.accent6, ['Hồ sơ uy tín on-chain, khu vực niêm yết', 'Tài sản DeFi, quyền DAO; ví ERC-4337', 'Bàn giao đa mạng', 'Subgraph, WalletConnect, kiểm chứng hình thức']],
+    ['Hướng phát triển', C.accent6, ['Niêm yết công khai, hồ sơ uy tín on-chain', 'Tài sản DeFi, quyền DAO; ví ERC-4337', 'Bàn giao đa mạng', 'Subgraph, WalletConnect, kiểm chứng hình thức']],
   ];
   cols.forEach(([h, col, items], i) => {
     const x = M + i * 3.07;

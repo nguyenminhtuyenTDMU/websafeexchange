@@ -98,7 +98,7 @@ function usecase() {
   pid = 0;
   const L = head('usecase');
   const ucs = [
-    ['UC01', 'Niêm yết ví'],
+    ['UC01', 'Tạo giao dịch'],
     ['UC02', 'Chuẩn bị ví\n(bật escrow làm module)'],
     ['UC03', 'Kiểm tra trạng thái ví'],
     ['UC04', 'Nạp tiền và khai báo\ntài sản kỳ vọng'],
@@ -106,6 +106,8 @@ function usecase() {
     ['UC06', 'Hủy giao dịch'],
     ['UC07', 'Rút tiền'],
     ['UC08', 'Tra cứu giao dịch'],
+    ['UC09', 'Tạo ví Safe'],
+    ['UC10', 'Xem ví Safe của tôi'],
   ];
   const CX = 330, Y0 = 60, DY = 62;
   const top = Y0 - 50, bot = Y0 + (ucs.length - 1) * DY + 62;
@@ -117,17 +119,17 @@ function usecase() {
     node[id] = id;
     L.push(`  ${id} [shape=ellipse, width=2.6, height=0.62, fixedsize=true, style=filled, fillcolor="#fdf1d6", label="${esc(label)}", ${pos(CX, Y0 + 20 + i * DY)}];`);
   });
-  const seller = actor(L, 20, 230, 'Người bán');
-  const buyer = actor(L, 640, 150, 'Người mua');
-  const viewer = actor(L, 640, 400, 'Người xem\n(bất kỳ ai)');
+  const seller = actor(L, 20, 290, 'Người bán');
+  const buyer = actor(L, 640, 190, 'Người mua');
+  const viewer = actor(L, 640, 470, 'Người xem\n(bất kỳ ai)');
   // nối vào mép trái / phải của ô use case để đường không cắt qua ô khác
   const yOf = (u) => Y0 + 20 + ucs.findIndex(([id]) => id === u) * DY;
   const link = (a, ids, side) => ids.forEach((u) => {
     const e = pt(L, CX + side * 93, yOf(u));
     L.push(`  ${a} -> ${e} [arrowhead=none];`);
   });
-  link(seller, ['UC01', 'UC02', 'UC03', 'UC06', 'UC07'], -1);
-  link(buyer, ['UC03', 'UC04', 'UC05', 'UC06', 'UC07'], 1);
+  link(seller, ['UC01', 'UC02', 'UC03', 'UC06', 'UC07', 'UC09', 'UC10'], -1);
+  link(buyer, ['UC03', 'UC04', 'UC05', 'UC06', 'UC07', 'UC09', 'UC10'], 1);
   link(viewer, ['UC05', 'UC06', 'UC08'], 1);
   L.push('}');
   fs.writeFileSync(path.join(OUT, 'usecase.dot'), L.join('\n') + '\n');

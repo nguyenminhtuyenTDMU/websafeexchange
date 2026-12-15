@@ -15,11 +15,13 @@ async function main() {
     seller: f.seller.address,
     buyer: f.buyer.address,
     compatHandler: f.compatHandler.target,
+    factory: f.factory.target,
+    singleton: f.singleton.target,
     token: f.token.target,
     nft: f.nft.target,
   };
   const root = path.join(__dirname, "..", "..");
-  fs.writeFileSync(path.join(root, "client", ".env.e2e"), `VITE_CHAIN=local\nVITE_ESCROW=${state.escrow}\n`);
+  fs.writeFileSync(path.join(root, "client", ".env.e2e"), `VITE_CHAIN=local\nVITE_ESCROW=${state.escrow}\nVITE_SAFE_FACTORY=${state.factory}\nVITE_SAFE_SINGLETON=${state.singleton}\nVITE_SAFE_HANDLER=${state.compatHandler}\n`);
   fs.writeFileSync(path.join(__dirname, "state.json"), JSON.stringify(state, null, 2));
   console.log(JSON.stringify(state, null, 2));
 }

@@ -124,7 +124,7 @@ export function PageHeader({ title, children, actions }: { title: string; childr
 
 // ───────── Vòng đời giao dịch ─────────
 
-const STEPS = ["Niêm yết", "Chuẩn bị ví", "Nạp tiền", "Hoàn tất"] as const;
+const STEPS = ["Tạo giao dịch", "Chuẩn bị ví", "Nạp tiền", "Hoàn tất"] as const;
 
 /** Số bước đã xong (0–4) theo trạng thái hợp đồng. */
 export function stepsDone(status: string, ready: boolean): number {

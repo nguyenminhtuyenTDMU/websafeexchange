@@ -1,6 +1,6 @@
 // Kiến thức của trợ lý bàn giao: mỗi điều kiện ứng với một kịch bản tấn công trong threat model
-// (docs/THREAT_MODEL.md) và một hướng dẫn khắc phục. Trợ lý chỉ chẩn đoán và hướng dẫn, không tự dựng
-// hay gửi giao dịch thay người bán.
+// (docs/THREAT_MODEL.md) và một hướng dẫn khắc phục. Trợ lý chẩn đoán; giao dịch sửa ví do owner tự ký
+// ở mục "Chuẩn bị ví" (components/safe-prepare.tsx).
 import type { Address } from "viem";
 import { formatEther } from "viem";
 import { CHECKERS, ESCROW, ZERO } from "./config";
@@ -56,8 +56,8 @@ export type Check = {
   cause?: string;  // điểm không còn sửa được: một dòng nguyên nhân thay cho các bước
 };
 
-const SAFE_APP = "Mở app.safe.global, chọn ví này → Apps → Transaction Builder, ô địa chỉ nhập chính địa chỉ ví Safe.";
-const REMIX_GUIDE = "https://github.com/nguyenminhtuyenTDMU/websafeexchange/blob/main/docs/DEPLOY_REMIX.md";
+// Mọi bước sửa đều làm được ngay trong dapp (mục "Chuẩn bị ví ngay tại đây" ở trang giao dịch, hoặc trang Ví Safe)
+const IN_APP = "Bấm nút ở mục Chuẩn bị ví ngay tại đây, ký bằng ví owner.";
 const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
 
 export function describeAsset(a: AssetSpec): string {
@@ -75,7 +75,7 @@ function assetChecks(list: readonly AssetSpec[], mask: bigint, side: "seller" | 
     return {
       key: `asset-${i}`, threat: "T6", label: "Ví giữ", asset: a, ok,
       fix: ok ? undefined : side === "seller"
-        ? [{ text: "Chuyển lại tài sản này vào ví Safe, hoặc hủy giao dịch rồi niêm yết lại với danh sách đúng." }]
+        ? [{ text: "Chuyển lại tài sản này vào ví Safe, hoặc hủy giao dịch rồi tạo lại với danh sách đúng." }]
         : undefined,
       cause: ok || side === "seller" ? undefined : "Tài sản đã rời khỏi ví sau khi bạn nạp tiền.",
     };
@@ -97,31 +97,27 @@ export function readinessChecks(t: TradeData): Check[] {
   return [
     {
       key: "executor", label: "Hợp đồng ký quỹ đã được bật làm module", hint: TERMS.module, ok: !has(BIT.EXECUTOR_NOT_ENABLED),
-      fix: [
-        { text: SAFE_APP },
-        { text: "Chọn hàm enableModule, tham số module là địa chỉ hợp đồng ký quỹ:", copy: ESCROW },
-        { text: "Ký và thực thi bằng ví owner. Nếu Safe{Wallet} báo lỗi, làm theo cách B trong", link: { href: REMIX_GUIDE, label: "hướng dẫn dùng Remix" } },
-      ],
+      fix: [{ text: IN_APP + " Ví sẽ gọi enableModule với địa chỉ hợp đồng ký quỹ:", copy: ESCROW }],
     },
     {
       key: "modules", threat: "T3", label: "Không còn module nào khác", hint: TERMS.module, ok: !has(BIT.MODULES_ENABLED),
       detail: others.length ? `Module lạ: ${others.map(short).join(", ")}` : undefined,
-      fix: [{ text: "Trong app.safe.global → Settings → Setup → Modules, gỡ từng module lạ (hoặc gọi disableModule bằng Transaction Builder)." }],
+      fix: [{ text: IN_APP + " Mỗi lần gỡ một module (disableModule)." }],
     },
     {
       key: "guard", threat: "T4", label: "Không có guard", hint: TERMS.guard, ok: !has(BIT.GUARD_SET),
       detail: s && s.guard !== ZERO ? `Guard hiện tại: ${short(s.guard)}` : undefined,
-      fix: [{ text: SAFE_APP }, { text: "Gọi setGuard với tham số guard bằng địa chỉ 0:", copy: ZERO }],
+      fix: [{ text: IN_APP + " Ví sẽ gọi setGuard với địa chỉ 0." }],
     },
     {
       key: "moduleGuard", threat: "T4b", label: "Không có module guard", hint: TERMS.moduleGuard, ok: !has(BIT.MODULE_GUARD_SET),
       detail: s && s.moduleGuard !== ZERO ? `Module guard hiện tại: ${short(s.moduleGuard)}` : undefined,
-      fix: [{ text: SAFE_APP }, { text: "Gọi setModuleGuard với tham số bằng địa chỉ 0:", copy: ZERO }],
+      fix: [{ text: IN_APP + " Ví sẽ gọi setModuleGuard với địa chỉ 0." }],
     },
     {
       key: "fallback", threat: "T5", label: "Fallback handler hợp lệ", hint: TERMS.fallback, ok: !has(BIT.FALLBACK_HANDLER),
       detail: s ? `Hiện tại ${short(s.fallbackHandler)}; được chấp nhận ${short(t.allowedFallbackHandler)} hoặc 0x0` : undefined,
-      fix: [{ text: SAFE_APP }, { text: "Gọi setFallbackHandler với handler đã thỏa thuận:", copy: t.allowedFallbackHandler }],
+      fix: [{ text: IN_APP + " Ví sẽ đặt lại handler đã thỏa thuận:", copy: t.allowedFallbackHandler }],
     },
     { key: "official", threat: "T7", label: "Ví chạy mã Safe chính thức", hint: TERMS.singleton, ok: true },
     ...assetChecks(t.assets, t.readinessAssetMask, "seller"),
@@ -143,23 +139,23 @@ export function walletChecks(r: WalletInspection): Check[] {
   const s = r.safe;
   const has = (b: bigint) => (m & b) !== 0n;
   const others = s.modules.filter((x) => x.toLowerCase() !== ESCROW.toLowerCase());
-  const SELLER = "Người bán cần làm trước khi niêm yết: ";
+  const SELLER = "Người bán gỡ được ngay trong dapp: trang Ví Safe → chọn ví → Chuẩn bị ví để bán";
   return [
     { key: "official", threat: "T7", label: "Ví chạy mã Safe chính thức", hint: TERMS.singleton, ok: true },
     {
       key: "modules", threat: "T3", label: "Không có module lạ", hint: TERMS.module, ok: !has(BIT.MODULES_ENABLED),
       detail: others.length ? `Module lạ: ${others.map(short).join(", ")}` : undefined,
-      fix: [{ text: SELLER + "trong app.safe.global → Settings → Setup → Modules, gỡ từng module lạ." }],
+      fix: [{ text: SELLER + " (disableModule)." }],
     },
     {
       key: "guard", threat: "T4", label: "Không có guard", hint: TERMS.guard, ok: !has(BIT.GUARD_SET),
       detail: s.guard !== ZERO ? `Guard hiện tại: ${short(s.guard)}` : undefined,
-      fix: [{ text: SELLER + "gọi setGuard với tham số bằng địa chỉ 0:", copy: ZERO }],
+      fix: [{ text: SELLER + " (setGuard về địa chỉ 0)." }],
     },
     {
       key: "moduleGuard", threat: "T4b", label: "Không có module guard", hint: TERMS.moduleGuard, ok: !has(BIT.MODULE_GUARD_SET),
       detail: s.moduleGuard !== ZERO ? `Module guard hiện tại: ${short(s.moduleGuard)}` : undefined,
-      fix: [{ text: SELLER + "gọi setModuleGuard với tham số bằng địa chỉ 0:", copy: ZERO }],
+      fix: [{ text: SELLER + " (setModuleGuard về địa chỉ 0)." }],
     },
     {
       key: "fallback", threat: "T5", label: "Đọc được fallback handler", hint: TERMS.fallback, ok: !has(BIT.FALLBACK_HANDLER),

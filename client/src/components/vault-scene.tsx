@@ -1,5 +1,5 @@
 // Cảnh 3D trang giới thiệu: một két kính (ví Safe) đi qua bốn bước bàn giao.
-// 0 Niêm yết: ví còn module lạ và guard, chìa của người bán quay quanh két.
+// 0 Tạo giao dịch: ví còn module lạ và guard, chìa của người bán quay quanh két.
 // 1 Chuẩn bị ví: cửa hậu bị gỡ, hợp đồng ký quỹ gắn vào làm module duy nhất.
 // 2 Nạp tiền: tiền người mua nằm trong hợp đồng, két đóng băng (khóa nonce).
 // 3 Hoàn tất: chìa người bán rời đi, chìa người mua cắm vào, hợp đồng tự gỡ, két sáng xanh.

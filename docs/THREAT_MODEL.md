@@ -20,7 +20,7 @@ và tài sản còn nguyên. Sai một điều kiện là revert toàn bộ. Esc
 
 - `deposit` chỉ nhận tiền khi ví **đã sẵn sàng**: singleton chính thức, escrow là module **duy nhất**, không guard,
   không module guard, fallback handler hợp lệ, đủ **tập tài sản người mua khai báo kỳ vọng** (tập này phải nằm trong
-  danh sách người bán chào lúc niêm yết). Sau đó escrow chụp lại **nonce** của Safe.
+  danh sách người bán chào lúc tạo giao dịch). Sau đó escrow chụp lại **nonce** của Safe.
 - `finalizeHandover` yêu cầu nonce **không đổi**. Safe luôn tăng nonce **trước** khi thực thi mọi giao dịch do owner ký, nên:
   1. nếu `finalizeHandover` được gọi **từ bên trong** một giao dịch của Safe (người bán bọc nó trong MultiSend
      để chèn lệnh gian lận phía sau), nonce đã tăng nên lời gọi bị từ chối;
@@ -46,10 +46,10 @@ Nguyên tắc rút ra: **chỉ bên giữ quyền điều khiển tới cuối g
 | T4 | Cài guard để chặn / kiểm duyệt giao dịch của B | S | Slot `guard_manager.guard.address` phải bằng 0 (`GUARD_SET`) | `setGuard(0x0)` | T4 |
 | T4b | Module guard (Safe v1.5) | S | Slot `module_manager.module_guard.address` phải bằng 0 (`MODULE_GUARD_SET`) | `setModuleGuard(0x0)` | T4b (Safe 1.5.0) |
 | T5 | Fallback handler độc giả mạo chữ ký EIP-1271 | S | Slot `fallback_manager.handler.address` bằng 0 hoặc handler đã thỏa thuận (`FALLBACK_HANDLER`) | `setFallbackHandler` về handler chuẩn | T5 |
-| T6 | Rút tài sản (ETH / ERC-20 / NFT / Ownable), trước hoặc sau khi B nạp tiền | S | Đối chiếu tài sản niêm yết lúc nạp tiền **và** lúc bàn giao (bitmask theo từng tài sản) | Trả lại tài sản | T6 (4 test) |
+| T6 | Rút tài sản (ETH / ERC-20 / NFT / Ownable), trước hoặc sau khi B nạp tiền | S | Đối chiếu tài sản chào bán lúc nạp tiền **và** lúc bàn giao (bitmask theo từng tài sản) | Trả lại tài sản | T6 (4 test) |
 | T7 | Thay singleton để mọi hàm view "khai" là sạch | S | `masterCopy()` do proxy tự trả lời phải thuộc danh sách singleton chính thức (`NOT_OFFICIAL_SAFE`) | Không khắc phục được | T7 (2 test) |
 | T8 | **Gọi bàn giao từ bên trong giao dịch của ví** rồi chèn lệnh gian lận phía sau (lỗ hổng của thiết kế cũ) | S | Nonce Safe phải không đổi kể từ lúc nạp (`WalletChangedSinceFunding`) | Không gọi `finalizeHandover` từ Safe; để B gọi | T8 (4 test) + fuzz |
-| T9 | Đổi điều kiện phút chót (hủy rồi niêm yết lại) | S | B nạp kèm `termsHash` đã xem (`TermsMismatch`) | — | T9 (2 test) |
+| T9 | Đổi điều kiện phút chót (hủy rồi tạo lại giao dịch) | S | B nạp kèm `termsHash` đã xem (`TermsMismatch`) | — | T9 (2 test) |
 | T10 | Ôm tiền / kéo dài / thay đổi ví sau khi B nạp | S | Hết hạn thì ai cũng hủy được; nonce đổi hoặc tài sản thiếu thì B hủy ngay | — | T10 (2 test), T8 |
 | T11 | B phá hoại ví sau khi nhận để vừa giữ ví vừa đòi tiền | B | B chỉ trở thành owner bên trong `finalizeHandover`, cùng lời gọi ghi có cho S | — | Luồng chuẩn |
 | T12 | Reentrancy (rút tiền, hoặc gọi lại escrow trong lúc bàn giao) | Bất kỳ | Pull-payment + `nonReentrant` trên mọi hàm ghi trạng thái | — | Slither |

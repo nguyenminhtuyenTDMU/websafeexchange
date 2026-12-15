@@ -19,7 +19,7 @@
 <title>OPEN</title>
 <path fill="#dbe9f7" stroke="black" d="M426,-281C426,-281 306,-281 306,-281 300,-281 294,-275 294,-269 294,-269 294,-256.5 294,-256.5 294,-250.5 300,-244.5 306,-244.5 306,-244.5 426,-244.5 426,-244.5 432,-244.5 438,-250.5 438,-256.5 438,-256.5 438,-269 438,-269 438,-275 432,-281 426,-281"/>
 <text xml:space="preserve" text-anchor="middle" x="366" y="-265.6" font-family="Arial" font-size="12.00">OPEN</text>
-<text xml:space="preserve" text-anchor="middle" x="366" y="-251.35" font-family="Arial" font-size="12.00">(đã niêm yết)</text>
+<text xml:space="preserve" text-anchor="middle" x="366" y="-251.35" font-family="Arial" font-size="12.00">(đã tạo giao dịch)</text>
 </g>
 <!-- init&#45;&gt;OPEN -->
 <g id="edge1" class="edge">

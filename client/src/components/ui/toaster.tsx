@@ -14,7 +14,7 @@ export function Toaster() {
   const { toasts, dismiss } = useToast()
   const [location] = useLocation()
   const first = useRef(true)
-  // Đổi trang thì thông báo cũ không còn đúng ngữ cảnh: đóng, trừ thông báo vừa bật (ví dụ "Đã niêm yết" trước khi chuyển sang trang giao dịch)
+  // Đổi trang thì thông báo cũ không còn đúng ngữ cảnh: đóng, trừ thông báo vừa bật (ví dụ "Đã tạo giao dịch" trước khi chuyển sang trang giao dịch)
   useEffect(() => {
     if (first.current) { first.current = false; return }
     const now = Date.now()

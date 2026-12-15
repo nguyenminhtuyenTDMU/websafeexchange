@@ -49,7 +49,7 @@ export default function TradesPage() {
         : error ? <p className="text-destructive">Không quét được sự kiện: {errorMessage(error)}</p>
         : <TradeTable trades={trades} empty={
             <>{mine ? "Bạn chưa tham gia giao dịch nào" + (all ? "." : " đang mở.") : all ? "Hợp đồng chưa ghi nhận giao dịch nào." : "Không có giao dịch nào đang mở."}{" "}
-              <Link href="/sell" className="font-medium text-primary hover:underline">Niêm yết ví</Link></>
+              <Link href="/sell" className="font-medium text-primary hover:underline">Tạo giao dịch</Link></>
           } />}
     </div>
   );

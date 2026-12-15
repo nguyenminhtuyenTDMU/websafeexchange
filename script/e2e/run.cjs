@@ -71,23 +71,11 @@ async function txSucceeded(page, title) {
   await page.getByText(title).first().waitFor({ timeout: 30_000 });
 }
 
-/** Việc người bán làm trong Safe{Wallet}: bật escrow làm module (chữ ký "approved by msg.sender", v = 1). */
-async function enableModuleAsSeller() {
-  const provider = new ethers.JsonRpcProvider(RPC);
-  const seller = await provider.getSigner(state.seller);
-  const safe = new ethers.Contract(state.safe, [
-    "function enableModule(address)",
-    "function execTransaction(address,uint256,bytes,uint8,uint256,uint256,uint256,address,address,bytes) payable returns (bool)",
-  ], seller);
-  const data = safe.interface.encodeFunctionData("enableModule", [state.escrow]);
-  const sig = ethers.concat([ethers.zeroPadValue(state.seller, 32), ethers.ZeroHash, "0x01"]);
-  await (await safe.execTransaction(state.safe, 0, data, 0, 0, 0, 0, ethers.ZeroAddress, ethers.ZeroAddress, sig)).wait();
-}
 
 (async () => {
   const browser = await chromium.launch({ executablePath: CHROME, headless: true });
   try {
-    console.log("Người bán niêm yết ví");
+    console.log("Người bán tạo giao dịch");
     const seller = await newRole(browser, state.seller, "người bán");
     await seller.goto(`${APP}/?noguide#/sell`);
     await connect(seller);
@@ -98,15 +86,15 @@ async function enableModuleAsSeller() {
     await seller.getByRole("button", { name: "Thêm tài sản" }).click();
     await seller.getByLabel("Số lượng tối thiểu (ETH)").fill("0.5");
     await shot(seller, "ban-dien-form");
-    await seller.getByRole("button", { name: "Niêm yết ví" }).click();
+    await seller.getByRole("button", { name: "Tạo giao dịch", exact: true }).click();
     await seller.waitForURL(/#\/trade\/\d+/, { timeout: 30_000 });
     await seller.getByText("Báo cáo kiểm tra ví trước khi nạp tiền").waitFor();
-    await shot(seller, "ban-vua-niem-yet");
+    await shot(seller, "ban-vua-tao-gd");
     const tradeUrl = seller.url().replace(/\?noguide/, "");
 
-    console.log("Người bán bật escrow làm module (thao tác trong Safe{Wallet})");
-    await enableModuleAsSeller();
-    await seller.reload();
+    console.log("Người bán bật escrow làm module ngay trong dapp (ví 1 chữ ký: một lần bấm)");
+    await seller.getByRole("button", { name: "Bật hợp đồng ký quỹ làm module" }).click();
+    await txSucceeded(seller, "Ví đã thực hiện");
     await seller.getByText("Ví sẵn sàng").waitFor({ timeout: 30_000 });
     await shot(seller, "ban-vi-san-sang");
 
@@ -162,6 +150,36 @@ async function enableModuleAsSeller() {
     await buyer.getByText("Foreign module").waitFor();
     await buyer.waitForTimeout(2500);
     await shot(buyer, "gioi-thieu");
+
+    console.log("Ví Safe: người mua thêm ví vừa nhận vào danh sách, tạo ví 2/2 cùng người bán");
+    await buyer.goto(`${APP}/?noguide#/safes`);
+    await buyer.getByText("Ví đang sở hữu (0)").waitFor();
+    await buyer.locator("#add-safe").fill(state.safe);
+    await buyer.getByRole("button", { name: "Thêm", exact: true }).click();
+    await buyer.getByText("Ví đang sở hữu (1)").waitFor();
+    await buyer.getByRole("button", { name: "Thêm owner" }).click();
+    await buyer.getByRole("textbox", { name: "Owner 2", exact: true }).fill(state.seller);
+    await buyer.locator("#new-threshold").click();
+    await buyer.getByRole("option", { name: "2 / 2" }).click();
+    await shot(buyer, "vi-safe-tao");
+    await buyer.getByRole("button", { name: "Tạo ví Safe" }).click();
+    await txSucceeded(buyer, "Đã tạo ví Safe");
+    await buyer.waitForURL(/#\/safe\/0x[0-9a-fA-F]{40}/, { timeout: 30_000 });
+    const multisig = buyer.url().split("/safe/")[1];
+    await buyer.getByRole("button", { name: "Phê duyệt bước 1" }).click();
+    await txSucceeded(buyer, "Đã phê duyệt giao dịch của ví");
+    await buyer.getByText("đã có 1/2 owner phê duyệt").waitFor({ timeout: 30_000 });
+    await shot(buyer, "vi-safe-phe-duyet");
+    await seller.goto(`${APP}/?noguide#/safe/${multisig}`);
+    await seller.getByRole("button", { name: "Thực thi" }).click();
+    await txSucceeded(seller, "Ví đã thực hiện");
+    await seller.getByText("Ví đã bật hợp đồng ký quỹ").waitFor({ timeout: 30_000 });
+    await buyer.goto(`${APP}/?noguide#/safes`);
+    await buyer.getByText("Ví đang sở hữu (2)").waitFor();
+    await shot(buyer, "vi-safe-danh-sach");
+    const enabled = await new ethers.Contract(multisig, ["function isModuleEnabled(address) view returns (bool)"], new ethers.JsonRpcProvider(RPC)).isModuleEnabled(state.escrow);
+    console.log("Ví 2/2 đã bật hợp đồng ký quỹ:", enabled);
+    if (!enabled) throw new Error("ví 2/2 chưa bật được module");
 
     // Đối chiếu trên chuỗi
     const provider = new ethers.JsonRpcProvider(RPC);

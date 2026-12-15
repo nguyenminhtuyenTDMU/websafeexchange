@@ -14,6 +14,8 @@ import TradesPage from "@/pages/trades";
 import TradePage from "@/pages/trade";
 import HistoryPage from "@/pages/history";
 import CheckPage from "@/pages/check";
+import SafesPage from "@/pages/safes";
+import SafePage from "@/pages/safe";
 import NotFound from "@/pages/not-found";
 import { lazy, Suspense, useEffect, useState } from "react";
 
@@ -52,6 +54,9 @@ export default function App() {
                 <Switch>
                   <Route path="/">{null}</Route>
                   <Route path="/sell" component={SellPage} />
+                  <Route path="/sell/:wallet" component={SellPage} />
+                  <Route path="/safes" component={SafesPage} />
+                  <Route path="/safe/:address" component={SafePage} />
                   <Route path="/trades" component={TradesPage} />
                   <Route path="/trade/:id" component={TradePage} />
                   <Route path="/history" component={HistoryPage} />

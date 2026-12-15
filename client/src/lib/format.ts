@@ -35,12 +35,37 @@ const ERRORS: Record<string, string> = {
   TransferFailed: "Chuyển tiền thất bại.",
 };
 
+// Mã lỗi dạng chuỗi "GSxxx" của hợp đồng Safe
+const SAFE_ERRORS: Record<string, string> = {
+  GS013: "Lệnh bên trong giao dịch của ví thất bại.",
+  GS020: "Chưa đủ chữ ký owner.",
+  GS025: "Có owner chưa phê duyệt giao dịch này.",
+  GS026: "Chữ ký không phải của owner hoặc sai thứ tự.",
+  GS101: "Địa chỉ module không hợp lệ.",
+  GS102: "Module này đã được bật.",
+  GS103: "Module không nằm ở vị trí khai báo (danh sách module vừa thay đổi, hãy tải lại).",
+  GS104: "Chỉ module đã bật mới gọi được.",
+  GS200: "Không thể gỡ owner cuối cùng.",
+  GS201: "Ngưỡng ký vượt quá số owner.",
+  GS202: "Ngưỡng ký phải lớn hơn 0.",
+  GS203: "Địa chỉ owner không hợp lệ.",
+  GS204: "Owner bị trùng.",
+  GS300: "Guard không đúng chuẩn của Safe.",
+  GS400: "Không thể đặt chính ví làm fallback handler.",
+};
+
 /** Lấy thông báo dễ hiểu từ lỗi revert của hợp đồng hoặc lỗi ví. */
 export function errorMessage(e: unknown): string {
   if (e instanceof BaseError) {
     const revert = e.walk((x) => x instanceof ContractFunctionRevertedError) as ContractFunctionRevertedError | null;
     const name = revert?.data?.errorName;
+    if (name === "Error") {
+      const reason = String(revert?.data?.args?.[0] ?? "");
+      return SAFE_ERRORS[reason] ?? reason;
+    }
     if (name) return ERRORS[name] ?? name;
+    const gs = /GS\d{3}/.exec(e.message)?.[0];
+    if (gs && SAFE_ERRORS[gs]) return SAFE_ERRORS[gs];
     if (e.shortMessage?.includes("User rejected")) return "Bạn đã từ chối giao dịch trong ví.";
     return e.shortMessage;
   }
