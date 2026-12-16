@@ -382,25 +382,26 @@ pres.addSection({ title: 'Kết quả' });
 // ── 10. Sepolia ──
 {
   const s = content('Kết quả', 'Chạy thật trên Sepolia',
-    'Các hợp đồng triển khai bằng Remix và MetaMask, mã nguồn đã xác minh trên Etherscan. Ngày 07/11/2026 một giao dịch thật đã chạy trọn vòng đời trên Sepolia với ví SafeL2 1.5.0, trên hợp đồng bản v2; bản v2.1 hiện hành chỉ thêm tập tài sản kỳ vọng ở hàm deposit, phần bàn giao không đổi. Sau bàn giao: owner duy nhất là người mua, không module, không guard, số dư hợp đồng ký quỹ về 0.');
+    'Các hợp đồng triển khai bằng Remix và MetaMask, mã nguồn đã xác minh trên Etherscan. Ngày 16/12/2026 hai giao dịch thật đã chạy qua dapp: người bán ký bằng MetaMask, người mua ký bằng Rabby.');
   const rows = [
-    ['Bước', 'Gas'],
-    ['Bật hợp đồng ký quỹ làm module', '278.413'],
-    ['Tạo giao dịch (createTrade)', '1.501.384'],
-    ['Nạp tiền (deposit)', '218.536'],
-    ['Hoàn tất bàn giao (finalizeHandover)', '429.632'],
-    ['Rút tiền (withdraw)', '40.694'],
+    ['Giao dịch 1', 'Gas'],
+    ['Tạo giao dịch (createTrade)', '1.724.245'],
+    ['Bật hợp đồng ký quỹ làm module', '180.859'],
+    ['Nạp tiền (deposit)', '443.590'],
+    ['Hoàn tất bàn giao (finalizeHandover)', '428.257'],
+    ['Rút tiền (withdraw)', '43.138'],
   ].map((r, i) => r.map((t, j) => ({ text: t, options: { bold: i === 0, color: i === 0 ? HEX.lt1 : HEX.dk1, fill: { color: i === 0 ? HEX.dk2 : (i % 2 ? HEX.lt1 : HEX.lt2) }, align: j === 1 ? 'right' : 'left', valign: 'middle' } })));
   s.addTable(rows, { x: M, y: 1.25, w: 5.2, colW: [3.8, 1.4], fontSize: 12, fontFace: 'Arial', rowH: 0.42, border: { type: 'solid', pt: 0.5, color: HEX.accent5 }, margin: [0, 0.1, 0, 0.1] });
-  s.addText('Giao dịch thực nghiệm #1, 07/11/2026, ví SafeL2 1.5.0, hợp đồng bản v2', { x: M, y: 3.88, w: 5.2, h: 0.3, fontSize: 10, color: C.accent4, margin: 0, isTextBox: true });
+  s.addText('Ví Safe 1.3.0, hợp đồng v2.1. Gas tạo giao dịch gồm cả phần MetaMask (EIP-7702)', { x: M, y: 3.88, w: 5.2, h: 0.3, fontSize: 10, color: C.accent4, margin: 0, isTextBox: true });
   card(s, 6.05, 1.25, 3.45, 2.55, C.background2);
   s.addText([
-    { text: 'Hợp đồng hiện hành (v2.1)', options: { bold: true, color: C.text2, breakLine: true } },
-    { text: '0xD0a1fed4…c297009c351', options: { fontFace: 'Courier New', breakLine: true } },
-    { text: 'Đã xác minh trên Etherscan. Giao dịch #1 chạy trên bản v2, phần bàn giao giống hệt.', options: { color: C.accent1, breakLine: true } },
+    { text: 'Giao dịch 1: bàn giao sạch', options: { bold: true, color: C.text2, breakLine: true } },
+    { text: 'Owner duy nhất là người mua, không module, không guard.', options: { breakLine: true } },
     { text: ' ', options: { breakLine: true } },
-    { text: 'Sau bàn giao', options: { bold: true, color: C.text2, breakLine: true } },
-    { text: 'Owner duy nhất là người mua, không module, không guard; hợp đồng ký quỹ không giữ lại đồng nào.' },
+    { text: 'Giao dịch 2: gian lận bị chặn', options: { bold: true, color: C.text2, breakLine: true } },
+    { text: 'Người bán rút 0,01 ETH sau khi người mua nạp tiền: bàn giao bị khóa (T6, T8), người mua hủy và lấy lại tiền.', options: { breakLine: true } },
+    { text: ' ', options: { breakLine: true } },
+    { text: 'Hợp đồng ký quỹ không giữ lại đồng nào.', options: { color: C.accent1 } },
   ], { x: 6.25, y: 1.4, w: 3.1, h: 2.3, fontSize: 12, color: C.text1, valign: 'top', margin: 0, isTextBox: true });
 }
 
