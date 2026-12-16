@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useAccount, useDisconnect } from "wagmi";
 import { useConnectWallet } from "@/hooks/use-connect-wallet";
-import { Check, Copy, LogOut, Wallet } from "lucide-react";
+import { ArrowLeftRight, Check, Copy, LogOut, Wallet } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { shortAddr } from "@/lib/format";
 
@@ -9,7 +9,7 @@ const btn = "inline-flex items-center gap-2 whitespace-nowrap rounded-md px-3 py
 
 export function ConnectWallet() {
   const { address, isConnected } = useAccount();
-  const { connectWallet, isPending } = useConnectWallet();
+  const { connectWallet, isPending, walletCount, pickWallet } = useConnectWallet();
   const { disconnect } = useDisconnect();
   const [copied, setCopied] = useState(false);
 
@@ -26,6 +26,11 @@ export function ConnectWallet() {
             {copied ? <Check className="mr-2 h-4 w-4" /> : <Copy className="mr-2 h-4 w-4" />}
             {copied ? "Đã sao chép" : "Sao chép địa chỉ"}
           </DropdownMenuItem>
+          {walletCount > 1 && (
+            <DropdownMenuItem onClick={pickWallet}>
+              <ArrowLeftRight className="mr-2 h-4 w-4" />Đổi ví
+            </DropdownMenuItem>
+          )}
           <DropdownMenuItem onClick={() => disconnect()}>
             <LogOut className="mr-2 h-4 w-4" />Ngắt kết nối
           </DropdownMenuItem>
