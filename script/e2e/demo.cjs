@@ -119,7 +119,8 @@ const initScript = ({ RPC, ACC }) => {
   const type = async (loc, text) => { await tap(loc); await loc.fill(""); await loc.pressSequentially(text, { delay: 28 }); await pause(300); };
   const scroll = async (dy, steps = 12) => { for (let i = 0; i < steps; i++) { await page.mouse.wheel(0, dy / steps); await pause(40); } await pause(400); };
   const toast = (title) => page.getByText(title).first().waitFor({ timeout: 30_000 });
-  const go = async (hash) => { await page.goto(`${APP}/?noguide#${hash}`); await page.waitForLoadState("networkidle").catch(() => {}); };
+  const go = async (hash) => { await page.goto(`${APP}/?noguide#${hash}`); await page.waitForLoadState("domcontentloaded"); await page.waitForTimeout(1200); };
+  // không chờ "networkidle": dapp tự làm mới dữ liệu định kỳ nên mạng không bao giờ rảnh, Playwright sẽ đứng chờ 30 giây
   const connectIfNeeded = async () => {
     const btn = page.getByRole("button", { name: "Kết nối ví", exact: true }).first();
     await page.waitForTimeout(800);
