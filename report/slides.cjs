@@ -220,6 +220,115 @@ pres.addSection({ title: 'Thiết kế' });
   });
 }
 
+// ── 7a. Thuật toán bàn giao ──
+pres.addSection({ title: 'Cơ chế' });
+const MONO = 'Courier New';
+const code = (s, lines, x, y, w, h, size = 11) => {
+  card(s, x, y, w, h, C.text2);
+  s.addText(lines.map((l, i) => ({ text: l, options: { breakLine: i < lines.length - 1, color: l.trim().startsWith('//') ? HEX.accent5 : HEX.lt1 } })),
+    { x: x + 0.15, y: y + 0.1, w: w - 0.3, h: h - 0.2, fontSize: size, fontFace: MONO, valign: 'top', margin: 0, isTextBox: true, paraSpaceAfter: 2 });
+};
+{
+  const s = content('Cơ chế', 'Thuật toán bàn giao finalizeHandover',
+    'Toàn bộ bàn giao nằm trong một giao dịch. Bước 1 so nonce: Safe tăng nonce trước khi chạy giao dịch của owner, nên nonce không đổi nghĩa là ví chưa bị đụng tới từ lúc nạp tiền và hàm không bị gọi lồng trong giao dịch của ví. Bước 2 hợp đồng, với vai trò module, gửi lần lượt các lệnh đổi owner. Mẹo danh sách liên kết: addOwner chèn owner mới vào đầu danh sách, nên sau khi thêm, owner cũ đầu tiên luôn đứng ngay sau newOwners[0]; xóa xong một owner cũ thì owner cũ kế tiếp lại đứng sau newOwners[0]. Vì vậy mọi lời gọi removeOwner dùng chung tham số prev, không cần duyệt danh sách. Ngưỡng tạm bằng 1 để việc xóa không vi phạm ràng buộc ngưỡng ≤ số owner. Hợp đồng là module duy nhất nên đứng ngay sau SENTINEL và tự gỡ được bằng disableModule(SENTINEL, this). Bước 3 kiểm lại toàn bộ; mặt nạ khác 0 thì revert, mọi thay đổi bị hoàn tác. Bước 4 chỉ ghi có, người bán tự rút (pull payment).');
+  code(s, [
+    'require status == FUNDED',
+    'require wallet.nonce() == nonceAtFunding   // T8',
+    '',
+    '// hợp đồng là module: execTransactionFromModule',
+    'for o in newOwners: addOwnerWithThreshold(o, 1)',
+    'for o in oldOwners: removeOwner(newOwners[0], o, 1)',
+    'changeThreshold(threshold)',
+    'disableModule(SENTINEL, this)',
+    '',
+    '(walletMask, assetMask) = checkHandover(...)',
+    'if walletMask != 0 or assetMask != 0: revert',
+    '',
+    'status = COMPLETED',
+    'pendingWithdrawals[seller] += price',
+  ], M, 1.2, 5.3, 3.55, 11);
+  const pts = [
+    ['Danh sách liên kết owner', 'addOwner chèn vào đầu, nên owner cũ luôn đứng sau newOwners[0]: xóa O(1) mỗi owner, không phải duyệt.'],
+    ['Ngưỡng tạm bằng 1', 'Xóa owner không vi phạm ngưỡng ≤ số owner; đặt ngưỡng thật ở cuối.'],
+    ['Nguyên tử', 'Một điều kiện sai là revert cả giao dịch: ví và tiền về đúng trạng thái trước.'],
+  ];
+  pts.forEach(([h, d], i) => {
+    const y = 1.2 + i * 1.2;
+    s.addText([{ text: h, options: { bold: true, color: C.text2, breakLine: true } }, { text: d }],
+      { x: 6.05, y, w: 3.45, h: 1.1, fontSize: 12, color: C.text1, valign: 'top', margin: 0, isTextBox: true, paraSpaceAfter: 3 });
+  });
+}
+
+// ── 7b. Đọc cấu hình ẩn ──
+{
+  const s = content('Cơ chế', 'Đọc cấu hình ẩn của ví thành mặt nạ bit',
+    'Bộ xác minh trả về một số nguyên, mỗi bit là một điều kiện chưa đạt; bằng 0 nghĩa là đạt hết. Hợp đồng và giao diện dùng chung con số này nên không thể đánh giá khác nhau. Singleton đọc qua masterCopy(): proxy tự trả lời từ khe 0 nên singleton giả không can thiệp được. Guard, module guard, fallback handler không có hàm đọc; Safe lưu chúng ở khe có địa chỉ là keccak256 của một chuỗi cố định, verifier đọc thẳng bằng getStorageAt. Ví dụ mặt nạ 0x80 nghĩa là chỉ còn thiếu việc bật hợp đồng ký quỹ làm module.');
+  const rows = [
+    ['Bit', 'Điều kiện', 'Cách đọc'],
+    ['0', 'Singleton chính thức (T7)', 'masterCopy() trong danh sách 8 singleton'],
+    ['1', 'Owner đúng tập mới (T1)', 'getOwners()'],
+    ['2', 'Ngưỡng ký đúng (T2)', 'getThreshold()'],
+    ['3', 'Không module lạ (T3)', 'getModulesPaginated(SENTINEL, n)'],
+    ['4', 'Không guard (T4)', 'getStorageAt(keccak256("guard_manager.guard.address"))'],
+    ['5', 'Không module guard (T4b)', 'getStorageAt(keccak256("module_manager.module_guard.address"))'],
+    ['6', 'Fallback handler hợp lệ (T5)', 'getStorageAt(keccak256("fallback_manager.handler.address"))'],
+    ['7', 'Hợp đồng ký quỹ đã là module', 'getModulesPaginated(SENTINEL, n)'],
+  ].map((r, i) => r.map((t, j) => ({ text: t, options: {
+    bold: i === 0, color: i === 0 ? HEX.lt1 : HEX.dk1, fill: { color: i === 0 ? HEX.dk2 : (i % 2 ? HEX.lt1 : HEX.lt2) },
+    fontFace: j === 2 && i > 0 ? MONO : 'Arial', fontSize: j === 2 && i > 0 ? 9 : 11, align: j === 0 ? 'center' : 'left', valign: 'middle' } })));
+  s.addTable(rows, { x: M, y: 1.15, w: 9, colW: [0.5, 2.9, 5.6], rowH: 0.33, border: { type: 'solid', pt: 0.5, color: HEX.accent5 }, margin: [0, 0.08, 0, 0.08] });
+  s.addText([
+    { text: 'mask = 0', options: { fontFace: MONO, bold: true, color: C.accent1 } }, { text: '  ví đạt hết.   ' },
+    { text: 'mask = 0x80', options: { fontFace: MONO, bold: true, color: C.accent2 } }, { text: '  chỉ thiếu bit 7: chưa bật hợp đồng ký quỹ làm module.' },
+  ], { x: M, y: 4.3, w: 9, h: 0.4, fontSize: 12, color: C.text1, margin: 0, isTextBox: true });
+}
+
+// ── 7c. Chống gian lận theo thời gian ──
+{
+  const s = content('Cơ chế', 'Chống gian lận theo thời gian',
+    'Bốn cơ chế cho các kịch bản xảy ra theo thời gian. termsHash gắn mạng, địa chỉ hợp đồng, mã giao dịch, người bán và toàn bộ tham số: người mua nạp tiền kèm giá trị băm mình đã xem, người bán đổi điều kiện là lệch hash và giao dịch nạp bị từ chối (T9). Nonce chụp lúc nạp tiền chặn mọi giao dịch của người bán sau đó (T8) và cho người mua quyền hủy. Tập tài sản kỳ vọng phải là tập con của danh sách chào bán, kiểm bằng hai vòng lặp, chặn bởi MAX_ASSETS bằng 20 nên chi phí gas có giới hạn. Tiền không bao giờ được đẩy ra trong lúc bàn giao, chỉ ghi có rồi người nhận tự rút; kết hợp khóa nonReentrant nên không gọi lại được (T12).');
+  const items = [
+    ['T9', 'Cam kết điều kiện', 'termsHash = keccak256(chainid, contract, id, seller, params)', 'deposit(id, termsHash đã xem): lệch hash là TermsMismatch'],
+    ['T8', 'Khóa bằng nonce', 'nonceAtFunding = wallet.nonce()', 'Nonce đổi: không hoàn tất được, người mua hủy lấy lại tiền'],
+    ['T6', 'Tài sản kỳ vọng ⊆ chào bán', 'for a in expected: tìm a trong offered', 'Kiểm lúc nạp và lúc bàn giao; tối đa 20 tài sản'],
+    ['T12', 'Rút tiền chủ động', 'pendingWithdrawals[x] += v; withdraw()', 'Không chuyển tiền giữa chừng, nonReentrant trên mọi hàm ghi'],
+  ];
+  items.forEach(([t, h, c, d], i) => {
+    const col = i % 2, row = Math.floor(i / 2);
+    const x = M + col * 4.6, y = 1.2 + row * 1.75;
+    card(s, x, y, 4.4, 1.6, C.background2);
+    tag(s, t, x + 0.15, y + 0.15, C.text2, C.background1, 0.55);
+    s.addText(h, { x: x + 0.8, y: y + 0.13, w: 3.5, h: 0.34, fontSize: 13, bold: true, color: C.text2, valign: 'middle', margin: 0, isTextBox: true });
+    s.addText(c, { x: x + 0.15, y: y + 0.58, w: 4.1, h: 0.45, fontSize: 10.5, fontFace: MONO, color: C.accent1, valign: 'top', margin: 0, isTextBox: true });
+    s.addText(d, { x: x + 0.15, y: y + 1.03, w: 4.1, h: 0.5, fontSize: 11, color: C.text1, valign: 'top', margin: 0, isTextBox: true });
+  });
+}
+
+// ── 7d. Đa chữ ký trên chuỗi ──
+{
+  const s = content('Cơ chế', 'Ký đa chữ ký ngay trên chuỗi',
+    'Dapp soạn sẵn giao dịch chuẩn bị ví theo thứ tự: gỡ guard, gỡ module guard, đổi fallback handler, gỡ từng module lạ, bật hợp đồng ký quỹ. Với mỗi giao dịch, dapp tính safeTxHash bằng getTransactionHash tại nonce hiện tại của ví. Từng owner gọi approveHash(hash), Safe ghi approvedHashes[owner][hash] = 1. Owner cuối cùng gọi execTransaction với chuỗi chữ ký kiểu v = 1: mỗi chữ ký 65 byte gồm địa chỉ owner, 32 byte 0 và byte 01, sắp theo địa chỉ tăng dần; người gửi cũng được tính là một chữ ký. Không cần dịch vụ thu thập chữ ký ngoài chuỗi. Khi gỡ module, phải truyền đúng phần tử đứng trước trong danh sách liên kết; dapp tính từ getModulesPaginated.');
+  const steps = [
+    ['1', 'Soạn', 'safeTxHash = getTransactionHash(to, data, …, nonce)'],
+    ['2', 'Phê duyệt', 'Mỗi owner: approveHash(safeTxHash)'],
+    ['3', 'Thực thi', 'Owner cuối: execTransaction(…, sigs)'],
+  ];
+  steps.forEach(([k, h, d], i) => {
+    const x = M + i * 3.07;
+    card(s, x, 1.2, 2.86, 1.45, C.background2);
+    s.addText(k, { x: x + 0.15, y: 1.28, w: 0.4, h: 0.4, fontSize: 22, bold: true, color: C.accent1, margin: 0, isTextBox: true });
+    s.addText(h, { x: x + 0.6, y: 1.3, w: 2.1, h: 0.36, fontSize: 14, bold: true, color: C.text2, valign: 'middle', margin: 0, isTextBox: true });
+    s.addText(d, { x: x + 0.15, y: 1.8, w: 2.6, h: 0.75, fontSize: 10, fontFace: MONO, color: C.text1, valign: 'top', margin: 0, isTextBox: true });
+  });
+  code(s, [
+    '// chữ ký kiểu v = 1, 65 byte mỗi owner, sắp theo địa chỉ tăng dần',
+    'sig = pad32(owner) ‖ 0x00…00 (32 byte) ‖ 0x01',
+    '// Safe chấp nhận nếu approvedHashes[owner][hash] == 1 hoặc owner == msg.sender',
+  ], M, 2.85, 9, 1.0, 11);
+  s.addText('Gỡ module lạ: disableModule(prev, module), với prev là phần tử đứng trước trong danh sách liên kết của Safe (SENTINEL = 0x…01 nếu đứng đầu).',
+    { x: M, y: 4.0, w: 9, h: 0.6, fontSize: 12, color: C.text1, valign: 'top', margin: 0, isTextBox: true });
+}
+
 // ── 8. Dapp ──
 pres.addSection({ title: 'Ứng dụng' });
 {
