@@ -1,5 +1,6 @@
 import { createElement, useState } from "react";
-import { useAccount, useConnect, usePublicClient, useSwitchChain, useWriteContract } from "wagmi";
+import { useAccount, usePublicClient, useSwitchChain, useWriteContract } from "wagmi";
+import { useConnectWallet } from "@/hooks/use-connect-wallet";
 import type { Abi, Address, TransactionReceipt } from "viem";
 import { useQueryClient } from "@tanstack/react-query";
 import { CHAIN, explorerTx } from "@/lib/config";
@@ -17,7 +18,7 @@ type Call = { address: Address; abi: Abi; functionName: string; args: readonly u
  */
 export function useSafeWrite() {
   const { address, chainId } = useAccount();
-  const { connect, connectors } = useConnect();
+  const { connectWallet } = useConnectWallet();
   const client = usePublicClient();
   const { writeContractAsync } = useWriteContract();
   const { switchChainAsync } = useSwitchChain();
@@ -27,7 +28,7 @@ export function useSafeWrite() {
 
   async function send(key: string, c: Call, done: string): Promise<TransactionReceipt | null> {
     if (!address) {
-      connect({ connector: connectors[0] });
+      connectWallet();
       toast({ title: "Kết nối ví rồi bấm lại" });
       return null;
     }

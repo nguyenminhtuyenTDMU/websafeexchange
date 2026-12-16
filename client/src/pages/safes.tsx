@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
-import { useAccount, useConnect, usePublicClient } from "wagmi";
+import { useAccount, usePublicClient } from "wagmi";
+import { useConnectWallet } from "@/hooks/use-connect-wallet";
 import { isAddress, type Abi, type Address } from "viem";
 import { Loader2, Plus, RefreshCw, Trash2, Wallet } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -140,7 +141,7 @@ function AddExisting({ onAdded }: { onAdded: () => void }) {
 
 export default function SafesPage() {
   const { address: me } = useAccount();
-  const { connect, connectors, isPending: connecting } = useConnect();
+  const { connectWallet, isPending: connecting } = useConnectWallet();
   const q = useMySafes();
 
   return (
@@ -152,7 +153,7 @@ export default function SafesPage() {
       {!me ? (
         <div className="glass max-w-2xl space-y-3 rounded-2xl border p-5">
           <p className="text-sm">Kết nối ví để xem các ví Safe mà tài khoản của bạn là owner.</p>
-          <Button type="button" disabled={connecting} onClick={() => connect({ connector: connectors[0] })}>
+          <Button type="button" disabled={connecting} onClick={connectWallet}>
             <Wallet className="mr-2 h-4 w-4" />{connecting ? "Đang kết nối…" : "Kết nối ví"}
           </Button>
         </div>

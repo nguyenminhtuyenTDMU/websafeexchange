@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { useAccount, useConnect, useDisconnect } from "wagmi";
+import { useAccount, useDisconnect } from "wagmi";
+import { useConnectWallet } from "@/hooks/use-connect-wallet";
 import { Check, Copy, LogOut, Wallet } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { shortAddr } from "@/lib/format";
@@ -8,7 +9,7 @@ const btn = "inline-flex items-center gap-2 whitespace-nowrap rounded-md px-3 py
 
 export function ConnectWallet() {
   const { address, isConnected } = useAccount();
-  const { connect, connectors, isPending } = useConnect();
+  const { connectWallet, isPending } = useConnectWallet();
   const { disconnect } = useDisconnect();
   const [copied, setCopied] = useState(false);
 
@@ -34,7 +35,7 @@ export function ConnectWallet() {
   }
 
   return (
-    <button type="button" onClick={() => connect({ connector: connectors[0] })} disabled={isPending}
+    <button type="button" onClick={connectWallet} disabled={isPending}
       className={`${btn} bg-primary text-primary-foreground shadow-[0_6px_16px_-8px_hsl(var(--primary)/.8)] hover:bg-primary/90 disabled:opacity-60`}>
       <Wallet className="h-4 w-4" aria-hidden /><span className="sr-only sm:not-sr-only">{isPending ? "Đang kết nối…" : "Kết nối ví"}</span>
     </button>

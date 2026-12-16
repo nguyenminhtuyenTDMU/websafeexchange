@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { useAccount, useConnect, usePublicClient } from "wagmi";
+import { useAccount, usePublicClient } from "wagmi";
+import { useConnectWallet } from "@/hooks/use-connect-wallet";
 import type { Abi, Address } from "viem";
 import { CircleCheck, Loader2, Wallet } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -19,7 +20,7 @@ export function SafePrepare({ wallet, enableEscrow, handler, title = "Chuẩn b�
 }) {
   const client = usePublicClient();
   const { address: me } = useAccount();
-  const { connect, connectors, isPending: connecting } = useConnect();
+  const { connectWallet, isPending: connecting } = useConnectWallet();
   const { send, busy } = useSafeWrite();
 
   const state = useQuery({ queryKey: ["safe-state", wallet], queryFn: () => readSafe(client!, wallet), enabled: !!client });
@@ -68,7 +69,7 @@ export function SafePrepare({ wallet, enableEscrow, handler, title = "Chuẩn b�
       </ol>
 
       {!me ? (
-        <Button type="button" variant="outline" disabled={connecting} onClick={() => connect({ connector: connectors[0] })}>
+        <Button type="button" variant="outline" disabled={connecting} onClick={connectWallet}>
           <Wallet className="mr-2 h-4 w-4" />Kết nối ví owner
         </Button>
       ) : !st ? (

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation } from "wouter";
-import { useAccount, useConnect, usePublicClient } from "wagmi";
+import { useAccount, usePublicClient } from "wagmi";
+import { useConnectWallet } from "@/hooks/use-connect-wallet";
 import { useQuery } from "@tanstack/react-query";
 import { isAddress, parseEther, parseEventLogs, type Address } from "viem";
 import { ChevronDown, CircleCheck, CircleX, Loader2, Plus, Trash2, Wallet } from "lucide-react";
@@ -84,7 +85,7 @@ export default function SellPage({ params }: { params?: { wallet?: string } }) {
   const [, navigate] = useLocation();
   const { address: me } = useAccount();
   const { send, busy } = useEscrowWrite();
-  const { connect, connectors, isPending: connecting } = useConnect();
+  const { connectWallet, isPending: connecting } = useConnectWallet();
   const [wallet, setWallet] = useState(params?.wallet ?? "");
   const mine = useMySafes();
   const [buyer, setBuyer] = useState("");
@@ -306,7 +307,7 @@ export default function SellPage({ params }: { params?: { wallet?: string } }) {
                 {busy === "createTrade" && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Tạo giao dịch
               </Button>
             ) : (
-              <Button type="button" size="lg" className="w-full" disabled={connecting} onClick={() => connect({ connector: connectors[0] })}>
+              <Button type="button" size="lg" className="w-full" disabled={connecting} onClick={connectWallet}>
                 <Wallet className="mr-2 h-4 w-4" />{connecting ? "Đang kết nối…" : "Kết nối ví owner"}
               </Button>
             )}

@@ -1,5 +1,6 @@
 import { createElement, useState } from "react";
-import { useAccount, useConnect, usePublicClient, useSwitchChain, useWriteContract } from "wagmi";
+import { useAccount, usePublicClient, useSwitchChain, useWriteContract } from "wagmi";
+import { useConnectWallet } from "@/hooks/use-connect-wallet";
 import type { TransactionReceipt } from "viem";
 import { formatEther } from "viem";
 import { useQueryClient } from "@tanstack/react-query";
@@ -27,7 +28,7 @@ const txLink = (hash: string) =>
 /** Mô phỏng trước (để báo lỗi rõ ràng, không tốn gas), gửi giao dịch, chờ xác nhận, rồi làm mới dữ liệu. */
 export function useEscrowWrite() {
   const { address, chainId } = useAccount();
-  const { connect, connectors } = useConnect();
+  const { connectWallet } = useConnectWallet();
   const client = usePublicClient();
   const { writeContractAsync } = useWriteContract();
   const { switchChainAsync } = useSwitchChain();
@@ -38,7 +39,7 @@ export function useEscrowWrite() {
   async function send(functionName: EscrowFn, args: readonly unknown[], value?: bigint): Promise<TransactionReceipt | null> {
     if (!address) {
       // chưa kết nối: mở ví để kết nối thay vì báo lỗi
-      connect({ connector: connectors[0] });
+      connectWallet();
       toast({ title: "Kết nối ví rồi bấm lại" });
       return null;
     }

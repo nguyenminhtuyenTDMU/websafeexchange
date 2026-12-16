@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { WagmiProvider } from "wagmi";
 import { config } from "./lib/wagmi";
 import { Toaster } from "@/components/ui/toaster";
+import { WalletPicker } from "@/hooks/use-connect-wallet";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Layout } from "@/components/layout";
@@ -48,6 +49,7 @@ export default function App() {
           <TooltipProvider>
             <Router hook={useHashLocation}>
               <Toaster />
+              <WalletPicker />
               <GuideProvider>
               <Layout>
                 <HomeKeeper />
