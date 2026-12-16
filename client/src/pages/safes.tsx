@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { useAccount, usePublicClient } from "wagmi";
@@ -53,7 +53,12 @@ function CreateSafe() {
   const { send, busy } = useSafeWrite();
   const [owners, setOwners] = useState<string[]>([""]);
   const [threshold, setThreshold] = useState("1");
-  useEffect(() => { if (me && owners.length === 1 && !owners[0]) setOwners([me]); }, [me]);
+  // owner đầu tiên mặc định là tài khoản đang kết nối; đổi ví thì đổi theo, trừ khi người dùng đã tự sửa ô này
+  const prevMe = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    if (me && (!owners[0] || owners[0] === prevMe.current)) setOwners([me, ...owners.slice(1)]);
+    prevMe.current = me;
+  }, [me]);
 
   const list = owners.map((o) => o.trim());
   const error = list.some((o) => !isAddress(o)) ? "Mỗi owner phải là địa chỉ 0x hợp lệ."
