@@ -26,7 +26,7 @@ const ERRORS: Record<string, string> = {
   TermsMismatch: "Điều kiện giao dịch đã bị thay đổi so với lúc bạn xem. Hãy tải lại trang.",
   DeadlinePassed: "Đã quá hạn chót.",
   DeadlineNotPassed: "Chưa đến hạn chót.",
-  WalletNotReady: "Ví chưa sẵn sàng hoặc thiếu tài sản. Xem phần hướng dẫn bàn giao.",
+  WalletNotReady: "Ví chưa sẵn sàng hoặc thiếu tài sản. Xem trợ lý bàn giao.",
   WalletChangedSinceFunding: "Ví đã có giao dịch sau khi người mua nạp tiền, không thể bàn giao.",
   HandoverCallFailed: "Một bước đổi owner trong ví thất bại.",
   HandoverNotClean: "Sau khi đổi owner, ví vẫn chưa sạch hoặc thiếu tài sản.",

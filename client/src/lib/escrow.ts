@@ -31,7 +31,7 @@ const SLOT = {
 
 const esc = { address: ESCROW, abi: escrowAbi } as const;
 
-/** Cấu hình hiện tại của ví Safe, để phần hướng dẫn chỉ ra cụ thể module / guard / handler nào cần gỡ. */
+/** Cấu hình hiện tại của ví Safe, để trợ lý chỉ ra cụ thể module / guard / handler nào cần gỡ. */
 export async function readSafe(client: PublicClient, wallet: Address) {
   const slot = async (s: Hex): Promise<Address> => {
     try {
@@ -75,7 +75,7 @@ export async function inspectWallet(client: PublicClient, wallet: Address) {
 }
 export type WalletInspection = Awaited<ReturnType<typeof inspectWallet>>;
 
-/** Toàn bộ dữ liệu một giao dịch cần cho màn hình chi tiết và phần hướng dẫn. */
+/** Toàn bộ dữ liệu một giao dịch cần cho màn hình chi tiết và trợ lý. */
 export async function readTrade(client: PublicClient, id: bigint, me?: Address) {
   const t = await client.readContract({ ...esc, functionName: "trades", args: [id] });
   const [seller, buyer, wallet, verifierId, statusIdx, deadline, price, threshold, allowedFallbackHandler, nonceAtFunding, termsHash] = t;

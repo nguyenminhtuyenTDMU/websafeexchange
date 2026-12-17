@@ -1,5 +1,5 @@
-// Kiến thức của phần hướng dẫn bàn giao: mỗi điều kiện ứng với một kịch bản tấn công trong threat model
-// (docs/THREAT_MODEL.md) và một hướng dẫn khắc phục. Phần hướng dẫn chẩn đoán; giao dịch sửa ví do owner tự ký
+// Kiến thức của trợ lý bàn giao: mỗi điều kiện ứng với một kịch bản tấn công trong threat model
+// (docs/THREAT_MODEL.md) và một hướng dẫn khắc phục. Trợ lý chẩn đoán; giao dịch sửa ví do owner tự ký
 // ở mục "Chuẩn bị ví" (components/safe-prepare.tsx).
 import type { Address } from "viem";
 import { formatEther } from "viem";

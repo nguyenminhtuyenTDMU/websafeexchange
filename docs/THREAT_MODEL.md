@@ -38,7 +38,7 @@ Nguyên tắc rút ra: **chỉ bên giữ quyền điều khiển tới cuối g
 
 ## 3. Bảng kịch bản tấn công
 
-| # | Kịch bản tấn công | Kẻ tấn công | Phòng thủ (bit cho phần hướng dẫn) | Hướng dẫn cho người bán | Test |
+| # | Kịch bản tấn công | Kẻ tấn công | Phòng thủ (bit cho trợ lý) | Hướng dẫn cho người bán | Test |
 |---|---|---|---|---|---|
 | T1 | Giữ chủ sở hữu ẩn: thêm owner phụ của mình | S | Escrow **xóa mọi owner cũ** khi bàn giao; kiểm tra sau cùng tập owner **đúng bằng** tập thỏa thuận (`OWNERS_MISMATCH`) | Không cần làm gì | T1 (2 test) |
 | T2 | Sai ngưỡng ký | S | Escrow tự đặt ngưỡng; kiểm tra `getThreshold() == threshold` (`THRESHOLD_MISMATCH`) | Không cần làm gì | T2 |
@@ -55,8 +55,8 @@ Nguyên tắc rút ra: **chỉ bên giữ quyền điều khiển tới cuối g
 | T12 | Reentrancy (rút tiền, hoặc gọi lại escrow trong lúc bàn giao) | Bất kỳ | Pull-payment + `nonReentrant` trên mọi hàm ghi trạng thái | — | Slither |
 | T13 | Rút token qua **allowance** đã cấp từ trước | S | Bị phát hiện nếu xảy ra trước bàn giao (B hủy được); **không** phát hiện được nếu rút sau bàn giao (xem mục 4) | Thu hồi mọi `approve` trước khi niêm yết | T6 + fuzz |
 
-Phần hướng dẫn bàn giao đọc `getReadiness(id)` (trước khi nạp) và `getHandoverStatus(id)` (sau bàn giao).
-Mỗi bit = 1 là một dòng "chưa đạt" kèm cột hướng dẫn ở trên. Phần hướng dẫn chỉ đọc và hướng dẫn, không dựng hay gửi giao dịch thay người bán.
+Trợ lý hướng dẫn bàn giao đọc `getReadiness(id)` (trước khi nạp) và `getHandoverStatus(id)` (sau bàn giao).
+Mỗi bit = 1 là một dòng "chưa đạt" kèm cột hướng dẫn ở trên. Trợ lý chỉ đọc và hướng dẫn, không dựng hay gửi giao dịch thay người bán.
 
 ## 4. Giới hạn đã biết (ngoài phạm vi)
 
