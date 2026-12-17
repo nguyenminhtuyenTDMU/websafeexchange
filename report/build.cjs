@@ -168,36 +168,38 @@ function jpgSize(buf) {
 }
 const LOGO = fs.readFileSync(path.join(__dirname, 'assets', 'logo-tdmu.jpg'));
 const logoSize = jpgSize(LOGO);
-const info = (label, value) => new Paragraph({ indent: { left: CM(1.5) }, spacing: { before: 40, after: 40 }, children: [
-  new TextRun({ text: `${label}: `, bold: true }), new TextRun({ text: value, bold: true })] });
+// theo BM09 (Mẫu bìa): trường, viện cỡ 16; BÁO CÁO TỐT NGHIỆP cỡ 20; đề tài cỡ 14 canh trái; thông tin cỡ 13 thụt 3 cm
+const coverLine = (text, size, extra = {}) => new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 120, after: 120 }, ...extra,
+  children: [new TextRun({ text, bold: true, size })] });
+// dòng dài xuống hàng thì canh thẳng dưới phần giá trị (thụt treo bằng độ rộng nhãn)
+const info = (label, value, hang = 0) => new Paragraph({ indent: { left: 1701 + hang, hanging: hang }, spacing: { before: 120, after: 120 }, children: [
+  new TextRun({ text: `${label}: ${value}`, bold: true, size: 26 })] });
 const coverPage = () => [
-  center('TRƯỜNG ĐẠI HỌC THỦ DẦU MỘT', { bold: true }),
-  center('VIỆN CÔNG NGHỆ SỐ', { bold: true }),
-  center('***********'),
-  new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 360, after: 360 }, children: [
-    new ImageRun({ type: 'jpg', data: LOGO, transformation: { width: 200, height: Math.round(200 * logoSize.h / logoSize.w) } })] }),
-  new Paragraph({ spacing: { before: 480 }, children: [] }),
-  center('BÁO CÁO TỐT NGHIỆP', { bold: true, size: 36 }),
-  new Paragraph({ spacing: { before: 480 }, children: [] }),
-  center('ĐỀ TÀI:', { bold: true }),
-  center('XÂY DỰNG HỆ THỐNG CHUYỂN GIAO QUYỀN KIỂM SOÁT VÍ ĐA CHỮ KÝ CLEANHANDOVER', { bold: true, size: 30 }),
-  new Paragraph({ spacing: { before: 960 }, children: [] }),
+  coverLine('TRƯỜNG ĐẠI HỌC THỦ DẦU MỘT', 32, { spacing: { before: 0, after: 120 } }),
+  coverLine('VIỆN CÔNG NGHỆ SỐ', 32),
+  new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 120, after: 120 }, children: [new TextRun({ text: '***********', size: 28 })] }),
+  new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 240, after: 240 }, children: [
+    new ImageRun({ type: 'jpg', data: LOGO, transformation: { width: 190, height: Math.round(190 * logoSize.h / logoSize.w) } })] }),
+  coverLine('BÁO CÁO TỐT NGHIỆP', 40, { spacing: { before: 600, after: 960 } }),
+  new Paragraph({ spacing: { before: 120, after: 120 }, children: [new TextRun({ text: 'ĐỀ TÀI:', bold: true, size: 28 })] }),
+  new Paragraph({ indent: { left: 567 }, spacing: { before: 120, after: 120, line: 360 }, children: [
+    new TextRun({ text: 'XÂY DỰNG HỆ THỐNG CHUYỂN GIAO QUYỀN KIỂM SOÁT VÍ ĐA CHỮ KÝ CLEANHANDOVER', bold: true, size: 28 })] }),
+  new Paragraph({ spacing: { before: 1700 }, children: [] }),
   info('Sinh viên thực hiện', 'Nguyễn Minh Tuyền'),
-  info('MSSV', '2124801040049'),
   info('Lớp', 'D21HTTT01'),
-  info('Khóa', '2021 – 2026'),
+  info('Khoá', '2021 – 2026'),
   info('Ngành', 'Hệ thống thông tin'),
-  info('Chương trình đào tạo', 'Kỹ thuật phần mềm và Hệ thống thông tin'),
+  info('Chương trình đào tạo', 'Kỹ thuật phần mềm và Hệ thống thông tin', 2600),
   info('Giảng viên hướng dẫn', 'ThS. Hồ Đắc Hưng'),
-  new Paragraph({ spacing: { before: 1200 }, children: [] }),
-  center('Thành phố Hồ Chí Minh, tháng 12/2026', { bold: true }),
+  new Paragraph({ spacing: { before: 1800 }, children: [] }),
+  coverLine('Thành phố Hồ Chí Minh, tháng 12 năm 2026', 26),
 ];
 const cover = coverPage();
 const coverBorders = { pageBorders: { display: 'allPages', offsetFrom: 'text' },
-  pageBorderTop: { style: BorderStyle.DOUBLE, size: 12, color: '000000', space: 10 },
-  pageBorderBottom: { style: BorderStyle.DOUBLE, size: 12, color: '000000', space: 10 },
-  pageBorderLeft: { style: BorderStyle.DOUBLE, size: 12, color: '000000', space: 10 },
-  pageBorderRight: { style: BorderStyle.DOUBLE, size: 12, color: '000000', space: 10 } };
+  pageBorderTop: { style: BorderStyle.THICK_THIN_SMALL_GAP, size: 36, color: '000000', space: 10 },
+  pageBorderBottom: { style: BorderStyle.THICK_THIN_SMALL_GAP, size: 36, color: '000000', space: 10 },
+  pageBorderLeft: { style: BorderStyle.THICK_THIN_SMALL_GAP, size: 36, color: '000000', space: 10 },
+  pageBorderRight: { style: BorderStyle.THICK_THIN_SMALL_GAP, size: 36, color: '000000', space: 10 } };
 
 const footer = new Footer({ children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ children: [PageNumber.CURRENT], font: FONT, size: 26 })] })] });
 const page = { size: { width: 11906, height: 16838 }, margin: { left: CM(3.5), right: CM(2), top: CM(2), bottom: CM(2) } };
