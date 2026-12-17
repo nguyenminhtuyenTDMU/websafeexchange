@@ -54,8 +54,9 @@ const fixCite = (s) => s.replace(/\[\d+\](?:,\s*\[\d+\])*/g, (grp) =>
 // ── Inline: **đậm**, `mã` ──
 function runs(text, base = {}) {
   text = fixCite(fixRefs(text));
-  return text.split(/(\*\*.+?\*\*|`.+?`)/g).filter(Boolean).map((part) => {
+  return text.split(/(\*\*.+?\*\*|`.+?`|\*[^*\s][^*]*\*)/g).filter(Boolean).map((part) => {
     if (part.startsWith('**')) return new TextRun({ ...base, text: part.slice(2, -2), bold: true });
+    if (part.startsWith('*')) return new TextRun({ ...base, text: part.slice(1, -1), italics: true }); // *nghiêng*: tên sách, tạp chí trong TLTK
     if (part.startsWith('`')) return new TextRun({ ...base, text: part.slice(1, -1) }); // quy định: toàn bài Times New Roman 14
     return new TextRun({ ...base, text: part });
   });
@@ -125,7 +126,7 @@ function render(items) {
 const body = render([...C.moDau, ...C.ch1, ...C.ch2, ...C.placeholders]);
 body.push(new Paragraph({ heading: HeadingLevel.HEADING_1, pageBreakBefore: true, children: [new TextRun('TÀI LIỆU THAM KHẢO')] }));
 body.push(new Paragraph({ spacing: SPACING, children: [new TextRun({ text: 'Tiếng Anh', bold: true })] }));
-order.forEach((r, i) => body.push(new Paragraph({ alignment: AlignmentType.JUSTIFIED, spacing: SPACING, indent: { left: CM(1), hanging: CM(1) }, children: runs(`${i + 1}. ${r.t}`) })));
+order.forEach((r, i) => body.push(new Paragraph({ alignment: AlignmentType.LEFT, spacing: SPACING, indent: { left: CM(1), hanging: CM(1) }, children: runs(`${i + 1}. ${r.t}`) })));
 body.push(...render(C.appendix));
 
 const frontTitle = (t) => new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 0, after: 240 }, children: [new TextRun({ text: t, bold: true })] });

@@ -1,5 +1,5 @@
 // Nội dung báo cáo. Mỗi phần tử: { h1|h2|h3|h4: text } | { p: text } | { ul: [..] } | { fig, img, w } | { table, cols, rows, widths }
-// Trong đoạn văn: **đậm**, `mã` (giữ Times New Roman như chữ thường, theo Điều 43).
+// Trong đoạn văn: **đậm**, *nghiêng*, `mã` (giữ Times New Roman như chữ thường, theo Điều 43).
 
 const front = {
   camDoan: [
@@ -785,19 +785,19 @@ const placeholders = [
   { ul: [
     'Niêm yết công khai: hiện mỗi giao dịch gắn với một người mua xác định từ lúc tạo, phù hợp với mua bán ví giữa hai bên đã thỏa thuận và loại bỏ nguy cơ chặn trước giao dịch (front-running). Để chào bán cho bất kỳ ai, hợp đồng cần cho phép bỏ trống người mua, ai nạp tiền trước trở thành người mua, và chuyển việc khai báo tập owner mới cùng ngưỡng ký từ người bán sang người mua lúc nạp tiền; giá trị băm điều kiện và phép kiểm tra khi hoàn tất phải tính theo khai báo này, mô hình nguy cơ bổ sung kịch bản chặn trước giao dịch.',
     'Hồ sơ uy tín on-chain và khu vực cộng đồng như đề cương đã định hướng: tổng hợp lịch sử giao dịch của từng địa chỉ từ sự kiện của hợp đồng để người mua đánh giá người bán.',
-    'Mở rộng trục tài sản: viết thêm bộ kiểm tra cho vị thế DeFi, tài sản đang stake, quyền quản trị DAO và các loại token khác. Kiến trúc hai trục cho phép thêm mà không sửa hợp đồng ký quỹ hiện có, chỉ cần triển khai một phiên bản mới.',
-    'Mở rộng trục ví: adapter cho các loại ví hợp đồng khác ngoài Safe, ví dụ các tài khoản theo chuẩn ERC-4337.',
+    'Mở rộng trục tài sản: viết thêm bộ kiểm tra cho vị thế DeFi, tài sản đang stake, quyền quản trị DAO và các loại token khác. Kiến trúc hai trục cho phép thêm mà không sửa hợp đồng ký quỹ hiện có.',
+    'Mở rộng trục ví: adapter cho ví hợp đồng ngoài Safe, như ví ERC-4337.',
     'Giảm rủi ro quyền đã ủy thác: kiểm tra allowance đối với các địa chỉ chi tiêu phổ biến, trạng thái Permit2 và vô hiệu hóa chữ ký đã lưu trong ví Safe như một phần của bàn giao.',
-    'Bàn giao đa mạng: điều phối việc bàn giao đồng thời cùng một địa chỉ ví trên nhiều mạng.',
+    'Bàn giao đa mạng: bàn giao đồng thời một địa chỉ ví trên nhiều mạng.',
     'Hạ tầng và trải nghiệm: dùng subgraph trên The Graph cho giao diện tra cứu, hỗ trợ WalletConnect cho ví di động.',
-    'Kiểm chứng sâu hơn: kiểm chứng hình thức (formal verification) các bất biến an toàn và kiểm toán độc lập trước khi triển khai trên mạng chính.',
+    'Kiểm chứng sâu hơn: kiểm chứng hình thức (formal verification) các bất biến an toàn, kiểm toán độc lập trước khi lên mạng chính.',
   ] },
 
   { h2: '4. Đề nghị' },
   { ul: [
     'Hệ thống hiện là sản phẩm nghiên cứu chạy trên mạng thử nghiệm. Trước khi dùng với tài sản thật trên mạng chính, cần kiểm toán độc lập và thử nghiệm với nhiều cấu hình ví, nhiều loại tài sản hơn.',
     'Đề tài có thể dùng làm tài liệu tham khảo cho học phần về blockchain và an toàn hợp đồng thông minh, đặc biệt ở phần mô hình hóa nguy cơ và kiểm thử fuzz dựa trên bất biến.',
-    'Mã nguồn được công bố công khai; tôi mong nhận được góp ý của quý thầy cô và người dùng để tiếp tục hoàn thiện hệ thống theo các hướng phát triển nêu trên.',
+    'Mã nguồn được công bố công khai; tôi mong nhận được góp ý của quý thầy cô để tiếp tục hoàn thiện hệ thống.',
   ] },
 ];
 
@@ -851,30 +851,30 @@ const appendix = [
 
 // Tài liệu tham khảo (tiếng Anh, xếp theo tên tác giả / cơ quan).
 const refs = [
-  'Nakamoto, S. (2008), Bitcoin: A Peer-to-Peer Electronic Cash System, https://bitcoin.org/bitcoin.pdf.',
-  'Buterin, V. (2014), Ethereum White Paper: A Next-Generation Smart Contract and Decentralized Application Platform, https://ethereum.org/en/whitepaper/.',
-  'Wood, G., Ethereum: A Secure Decentralised Generalised Transaction Ledger (Yellow Paper), https://ethereum.github.io/yellowpaper/paper.pdf.',
-  'Safe Ecosystem Foundation, Safe Smart Account (mã nguồn), https://github.com/safe-global/safe-smart-account.',
-  'Safe Ecosystem Foundation, Safe Documentation, https://docs.safe.global.',
-  'Vogelsteller, F., Buterin, V. (2015), "EIP-20: Token Standard", Ethereum Improvement Proposals, https://eips.ethereum.org/EIPS/eip-20.',
-  'Entriken, W., Shirley, D., Evans, J., Sachs, N. (2018), "EIP-721: Non-Fungible Token Standard", Ethereum Improvement Proposals, https://eips.ethereum.org/EIPS/eip-721.',
-  'Giordano, F., Condon, M., Castonguay, P., Bandeali, A., Izquierdo, J., Masius, B. (2018), "ERC-1271: Standard Signature Validation Method for Contracts", Ethereum Improvement Proposals, https://eips.ethereum.org/EIPS/eip-1271.',
-  'Akhunov, A., Salem, M. (2018), "EIP-1153: Transient storage opcodes", Ethereum Improvement Proposals, https://eips.ethereum.org/EIPS/eip-1153.',
-  'Feist, J., Grieco, G., Groce, A. (2019), "Slither: A Static Analysis Framework for Smart Contracts", Proceedings of the 2nd International Workshop on Emerging Trends in Software Engineering for Blockchain (WETSEB), tr.8-15, https://doi.org/10.1109/WETSEB.2019.00008.',
-  'Mueller, B. (2018), "Smashing Ethereum Smart Contracts for Fun and Real Profit", HITB Security Conference, Amsterdam. Mã nguồn Mythril: https://github.com/Consensys/mythril.',
-  'Atzei, N., Bartoletti, M., Cimoli, T. (2017), "A Survey of Attacks on Ethereum Smart Contracts (SoK)", Principles of Security and Trust (POST 2017), LNCS 10204, tr.164-186, https://doi.org/10.1007/978-3-662-54455-6_8.',
-  'Luu, L., Chu, D.-H., Olickel, H., Saxena, P., Hobor, A. (2016), "Making Smart Contracts Smarter", Proceedings of the 2016 ACM SIGSAC Conference on Computer and Communications Security (CCS), tr.254-269, https://doi.org/10.1145/2976749.2978309.',
-  'Claessen, K., Hughes, J. (2000), "QuickCheck: A Lightweight Tool for Random Testing of Haskell Programs", Proceedings of the 5th ACM SIGPLAN International Conference on Functional Programming (ICFP), tr.268-279, https://doi.org/10.1145/351240.351266.',
-  'Dubien, N., fast-check: Property based testing framework for JavaScript/TypeScript, https://fast-check.dev.',
-  'Nomic Foundation, Hardhat Documentation, https://hardhat.org/docs.',
-  'OpenZeppelin, OpenZeppelin Contracts Documentation, https://docs.openzeppelin.com/contracts.',
-  'Windle, J. et al. (2023), "ERC-6551: Non-fungible Token Bound Accounts", Ethereum Improvement Proposals, https://eips.ethereum.org/EIPS/eip-6551.',
-  'Solidity Team, Solidity Documentation, https://docs.soliditylang.org.',
-  'Sygnia (2025), "Bybit – What We Know So Far", 16/03/2025, https://www.sygnia.co/blog/sygnia-investigation-bybit-hack/.',
-  'wevm, wagmi: Reactivity for Ethereum apps (tài liệu), https://wagmi.sh.',
-  'wevm, viem: TypeScript Interface for Ethereum (tài liệu), https://viem.sh.',
-  'Vogelsteller, F. et al. (2018), "EIP-1193: Ethereum Provider JavaScript API", Ethereum Improvement Proposals, https://eips.ethereum.org/EIPS/eip-1193.',
-  'Federal Bureau of Investigation (2025), "North Korea Responsible for $1.5 Billion Bybit Hack", Public Service Announcement I-022625-PSA, 26/02/2025, https://www.ic3.gov/PSA/2025/PSA250226.',
+  'Nakamoto, S. (2008), *Bitcoin: A Peer-to-Peer Electronic Cash System*, https://bitcoin.org/bitcoin.pdf, truy cập 17/12/2026.',
+  'Buterin, V. (2014), *Ethereum White Paper: A Next-Generation Smart Contract and Decentralized Application Platform*, https://ethereum.org/en/whitepaper/, truy cập 17/12/2026.',
+  'Wood, G., *Ethereum: A Secure Decentralised Generalised Transaction Ledger (Yellow Paper)*, https://ethereum.github.io/yellowpaper/paper.pdf, truy cập 17/12/2026.',
+  'Safe Ecosystem Foundation, *Safe Smart Account*, https://github.com/safe-global/safe-smart-account, truy cập 17/12/2026.',
+  'Safe Ecosystem Foundation, *Safe Documentation*, https://docs.safe.global, truy cập 17/12/2026.',
+  'Vogelsteller, F., Buterin, V. (2015), "EIP-20: Token Standard", *Ethereum Improvement Proposals*, https://eips.ethereum.org/EIPS/eip-20, truy cập 17/12/2026.',
+  'Entriken, W. et al. (2018), "EIP-721: Non-Fungible Token Standard", *Ethereum Improvement Proposals*, https://eips.ethereum.org/EIPS/eip-721, truy cập 17/12/2026.',
+  'Giordano, F. et al. (2018), "ERC-1271: Standard Signature Validation Method for Contracts", *Ethereum Improvement Proposals*, https://eips.ethereum.org/EIPS/eip-1271, truy cập 17/12/2026.',
+  'Akhunov, A., Salem, M. (2018), "EIP-1153: Transient storage opcodes", *Ethereum Improvement Proposals*, https://eips.ethereum.org/EIPS/eip-1153, truy cập 17/12/2026.',
+  'Feist, J., Grieco, G., Groce, A. (2019), "Slither: A Static Analysis Framework for Smart Contracts", *Proceedings of the 2nd International Workshop on Emerging Trends in Software Engineering for Blockchain (WETSEB)*, tr.8-15, https://doi.org/10.1109/WETSEB.2019.00008.',
+  'Mueller, B. (2018), "Smashing Ethereum Smart Contracts for Fun and Real Profit", *HITB Security Conference*, Amsterdam. Mã nguồn Mythril: https://github.com/Consensys/mythril, truy cập 17/12/2026.',
+  'Atzei, N., Bartoletti, M., Cimoli, T. (2017), "A Survey of Attacks on Ethereum Smart Contracts (SoK)", *Principles of Security and Trust (POST 2017)*, LNCS 10204, tr.164-186, https://doi.org/10.1007/978-3-662-54455-6_8.',
+  'Luu, L. et al. (2016), "Making Smart Contracts Smarter", *Proceedings of the 2016 ACM SIGSAC Conference on Computer and Communications Security (CCS)*, tr.254-269, https://doi.org/10.1145/2976749.2978309.',
+  'Claessen, K., Hughes, J. (2000), "QuickCheck: A Lightweight Tool for Random Testing of Haskell Programs", *Proceedings of the 5th ACM SIGPLAN International Conference on Functional Programming (ICFP)*, tr.268-279, https://doi.org/10.1145/351240.351266.',
+  'Dubien, N., *fast-check: Property based testing framework for JavaScript/TypeScript*, https://fast-check.dev, truy cập 17/12/2026.',
+  'Nomic Foundation, *Hardhat Documentation*, https://hardhat.org/docs, truy cập 17/12/2026.',
+  'OpenZeppelin, *OpenZeppelin Contracts Documentation*, https://docs.openzeppelin.com/contracts, truy cập 17/12/2026.',
+  'Windle, J. et al. (2023), "ERC-6551: Non-fungible Token Bound Accounts", *Ethereum Improvement Proposals*, https://eips.ethereum.org/EIPS/eip-6551, truy cập 17/12/2026.',
+  'Solidity Team, *Solidity Documentation*, https://docs.soliditylang.org, truy cập 17/12/2026.',
+  'Sygnia (2025), "Bybit – What We Know So Far", *Sygnia Blog*, 16/03/2025, https://www.sygnia.co/blog/sygnia-investigation-bybit-hack/, truy cập 17/12/2026.',
+  'wevm, *wagmi: Reactivity for Ethereum apps*, https://wagmi.sh, truy cập 17/12/2026.',
+  'wevm, *viem: TypeScript Interface for Ethereum*, https://viem.sh, truy cập 17/12/2026.',
+  'Vogelsteller, F. et al. (2018), "EIP-1193: Ethereum Provider JavaScript API", *Ethereum Improvement Proposals*, https://eips.ethereum.org/EIPS/eip-1193, truy cập 17/12/2026.',
+  'Federal Bureau of Investigation (2025), "North Korea Responsible for $1.5 Billion Bybit Hack", *Public Service Announcement* I-022625-PSA, 26/02/2025, https://www.ic3.gov/PSA/2025/PSA250226, truy cập 17/12/2026.',
 ];
 
 module.exports = { front, moDau, ch1, ch2, placeholders, appendix, refs };
