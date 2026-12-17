@@ -1,0 +1,75 @@
+digraph "uc06" {
+  graph [splines=false, outputorder=edgesfirst, pad=0.2, bgcolor=white];
+  node [fontname="Arial", fontsize=11];
+  edge [fontname="Arial", fontsize=10, arrowsize=0.7];
+  p0 [shape=point, width=0, height=0, label="", pos="135.0,-18.0!"];
+  p1 [shape=point, width=0, height=0, label="", pos="660.0,-18.0!"];
+  p2 [shape=point, width=0, height=0, label="", pos="660.0,-297.0!"];
+  p3 [shape=point, width=0, height=0, label="", pos="135.0,-297.0!"];
+  p0 -> p1 [arrowhead=none, color="#555555"];
+  p1 -> p2 [arrowhead=none, color="#555555"];
+  p2 -> p3 [arrowhead=none, color="#555555"];
+  p3 -> p0 [arrowhead=none, color="#555555"];
+  t4 [shape=plaintext, margin=0, height=0, width=0, label="Hệ thống CleanHandover", pos="397.5,-32.0!", fontsize=12];
+  M [shape=ellipse, width=2.6, height=0.7, fixedsize=true, style=filled, fillcolor="#fdf1d6", label="Hủy giao dịch", pos="250.0,-165.0!"];
+  a5 [shape=circle, width=0.28, height=0.28, fixedsize=true, label="", pos="30.0,-47.0!"];
+  p6 [shape=point, width=0, height=0, label="", pos="30.0,-57.0!"];
+  p7 [shape=point, width=0, height=0, label="", pos="30.0,-81.0!"];
+  p8 [shape=point, width=0, height=0, label="", pos="14.0,-67.0!"];
+  p9 [shape=point, width=0, height=0, label="", pos="46.0,-67.0!"];
+  p10 [shape=point, width=0, height=0, label="", pos="17.0,-101.0!"];
+  p11 [shape=point, width=0, height=0, label="", pos="43.0,-101.0!"];
+  p6 -> p7 [arrowhead=none]; p8 -> p9 [arrowhead=none];
+  p7 -> p10 [arrowhead=none]; p7 -> p11 [arrowhead=none];
+  t12 [shape=plaintext, margin=0, height=0, width=0, label="Người bán", pos="30.0,-117.0!", fontsize=11];
+  p13 [shape=point, width=0, height=0, label="", pos="30.0,-71.0!"];
+  p14 [shape=point, width=0, height=0, label="", pos="157.0,-165.0!"];
+  p13 -> p14 [arrowhead=none];
+  a15 [shape=circle, width=0.28, height=0.28, fixedsize=true, label="", pos="30.0,-141.0!"];
+  p16 [shape=point, width=0, height=0, label="", pos="30.0,-151.0!"];
+  p17 [shape=point, width=0, height=0, label="", pos="30.0,-175.0!"];
+  p18 [shape=point, width=0, height=0, label="", pos="14.0,-161.0!"];
+  p19 [shape=point, width=0, height=0, label="", pos="46.0,-161.0!"];
+  p20 [shape=point, width=0, height=0, label="", pos="17.0,-195.0!"];
+  p21 [shape=point, width=0, height=0, label="", pos="43.0,-195.0!"];
+  p16 -> p17 [arrowhead=none]; p18 -> p19 [arrowhead=none];
+  p17 -> p20 [arrowhead=none]; p17 -> p21 [arrowhead=none];
+  t22 [shape=plaintext, margin=0, height=0, width=0, label="Người mua", pos="30.0,-211.0!", fontsize=11];
+  p23 [shape=point, width=0, height=0, label="", pos="30.0,-165.0!"];
+  p24 [shape=point, width=0, height=0, label="", pos="157.0,-165.0!"];
+  p23 -> p24 [arrowhead=none];
+  a25 [shape=circle, width=0.28, height=0.28, fixedsize=true, label="", pos="30.0,-235.0!"];
+  p26 [shape=point, width=0, height=0, label="", pos="30.0,-245.0!"];
+  p27 [shape=point, width=0, height=0, label="", pos="30.0,-269.0!"];
+  p28 [shape=point, width=0, height=0, label="", pos="14.0,-255.0!"];
+  p29 [shape=point, width=0, height=0, label="", pos="46.0,-255.0!"];
+  p30 [shape=point, width=0, height=0, label="", pos="17.0,-289.0!"];
+  p31 [shape=point, width=0, height=0, label="", pos="43.0,-289.0!"];
+  p26 -> p27 [arrowhead=none]; p28 -> p29 [arrowhead=none];
+  p27 -> p30 [arrowhead=none]; p27 -> p31 [arrowhead=none];
+  t32 [shape=plaintext, margin=0, height=0, width=0, label="Người xem", pos="30.0,-305.0!", fontsize=11];
+  p33 [shape=point, width=0, height=0, label="", pos="30.0,-259.0!"];
+  p34 [shape=point, width=0, height=0, label="", pos="157.0,-165.0!"];
+  p33 -> p34 [arrowhead=none];
+  S0 [shape=ellipse, width=2.8, height=0.62, fixedsize=true, style=filled, fillcolor="#e3eefa", label="Người bán hủy
+(trước khi hoàn tất)", pos="545.0,-75.0!"];
+  p35 [shape=point, width=0, height=0, label="", pos="300.5,-144.0!"];
+  p36 [shape=point, width=0, height=0, label="", pos="445.0,-75.0!"];
+  p36 -> p35 [arrowhead=empty, arrowsize=1.1];
+  S1 [shape=ellipse, width=2.8, height=0.62, fixedsize=true, style=filled, fillcolor="#e3eefa", label="Người mua hủy khi ví bị
+thay đổi hoặc thiếu tài sản", pos="545.0,-135.0!"];
+  p37 [shape=point, width=0, height=0, label="", pos="336.8,-156.0!"];
+  p38 [shape=point, width=0, height=0, label="", pos="445.0,-135.0!"];
+  p38 -> p37 [arrowhead=empty, arrowsize=1.1];
+  S2 [shape=ellipse, width=2.8, height=0.62, fixedsize=true, style=filled, fillcolor="#e3eefa", label="Hủy khi quá hạn
+(bất kỳ ai)", pos="545.0,-195.0!"];
+  p39 [shape=point, width=0, height=0, label="", pos="336.8,-174.0!"];
+  p40 [shape=point, width=0, height=0, label="", pos="445.0,-195.0!"];
+  p40 -> p39 [arrowhead=empty, arrowsize=1.1];
+  S3 [shape=ellipse, width=2.8, height=0.62, fixedsize=true, style=filled, fillcolor="#e3eefa", label="Hoàn tiền cho người mua
+(nếu đã nạp)", pos="545.0,-255.0!"];
+  p41 [shape=point, width=0, height=0, label="", pos="300.5,-186.0!"];
+  p42 [shape=point, width=0, height=0, label="", pos="445.0,-255.0!"];
+  p42 -> p41 [style=dashed, arrowhead=vee];
+  t43 [shape=plaintext, margin=0, height=0, width=0, label="«extend»", pos="406.2,-219.8!", fontsize=9, fontcolor="#444444"];
+}

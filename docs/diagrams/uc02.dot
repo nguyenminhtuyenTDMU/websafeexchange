@@ -1,0 +1,63 @@
+digraph "uc02" {
+  graph [splines=false, outputorder=edgesfirst, pad=0.2, bgcolor=white];
+  node [fontname="Arial", fontsize=11];
+  edge [fontname="Arial", fontsize=10, arrowsize=0.7];
+  p0 [shape=point, width=0, height=0, label="", pos="135.0,-18.0!"];
+  p1 [shape=point, width=0, height=0, label="", pos="660.0,-18.0!"];
+  p2 [shape=point, width=0, height=0, label="", pos="660.0,-417.0!"];
+  p3 [shape=point, width=0, height=0, label="", pos="135.0,-417.0!"];
+  p0 -> p1 [arrowhead=none, color="#555555"];
+  p1 -> p2 [arrowhead=none, color="#555555"];
+  p2 -> p3 [arrowhead=none, color="#555555"];
+  p3 -> p0 [arrowhead=none, color="#555555"];
+  t4 [shape=plaintext, margin=0, height=0, width=0, label="Hệ thống CleanHandover", pos="397.5,-32.0!", fontsize=12];
+  M [shape=ellipse, width=2.6, height=0.7, fixedsize=true, style=filled, fillcolor="#fdf1d6", label="Chuẩn bị ví", pos="250.0,-225.0!"];
+  a5 [shape=circle, width=0.28, height=0.28, fixedsize=true, label="", pos="30.0,-201.0!"];
+  p6 [shape=point, width=0, height=0, label="", pos="30.0,-211.0!"];
+  p7 [shape=point, width=0, height=0, label="", pos="30.0,-235.0!"];
+  p8 [shape=point, width=0, height=0, label="", pos="14.0,-221.0!"];
+  p9 [shape=point, width=0, height=0, label="", pos="46.0,-221.0!"];
+  p10 [shape=point, width=0, height=0, label="", pos="17.0,-255.0!"];
+  p11 [shape=point, width=0, height=0, label="", pos="43.0,-255.0!"];
+  p6 -> p7 [arrowhead=none]; p8 -> p9 [arrowhead=none];
+  p7 -> p10 [arrowhead=none]; p7 -> p11 [arrowhead=none];
+  t12 [shape=plaintext, margin=0, height=0, width=0, label="Người bán", pos="30.0,-271.0!", fontsize=11];
+  p13 [shape=point, width=0, height=0, label="", pos="30.0,-225.0!"];
+  p14 [shape=point, width=0, height=0, label="", pos="157.0,-225.0!"];
+  p13 -> p14 [arrowhead=none];
+  S0 [shape=ellipse, width=2.8, height=0.62, fixedsize=true, style=filled, fillcolor="#e3eefa", label="Kiểm tra trạng thái ví
+(UC03)", pos="545.0,-75.0!"];
+  p15 [shape=point, width=0, height=0, label="", pos="300.5,-204.0!"];
+  p16 [shape=point, width=0, height=0, label="", pos="445.0,-75.0!"];
+  p15 -> p16 [style=dashed, arrowhead=vee];
+  t17 [shape=plaintext, margin=0, height=0, width=0, label="«include»", pos="406.2,-115.0!", fontsize=9, fontcolor="#444444"];
+  S1 [shape=ellipse, width=2.8, height=0.62, fixedsize=true, style=filled, fillcolor="#e3eefa", label="Gỡ guard
+và module guard", pos="545.0,-135.0!"];
+  p18 [shape=point, width=0, height=0, label="", pos="300.5,-204.0!"];
+  p19 [shape=point, width=0, height=0, label="", pos="445.0,-135.0!"];
+  p19 -> p18 [style=dashed, arrowhead=vee];
+  t20 [shape=plaintext, margin=0, height=0, width=0, label="«extend»", pos="406.2,-152.2!", fontsize=9, fontcolor="#444444"];
+  S2 [shape=ellipse, width=2.8, height=0.62, fixedsize=true, style=filled, fillcolor="#e3eefa", label="Đổi fallback handler
+không được chấp nhận", pos="545.0,-195.0!"];
+  p21 [shape=point, width=0, height=0, label="", pos="336.8,-216.0!"];
+  p22 [shape=point, width=0, height=0, label="", pos="445.0,-195.0!"];
+  p22 -> p21 [style=dashed, arrowhead=vee];
+  t23 [shape=plaintext, margin=0, height=0, width=0, label="«extend»", pos="406.2,-194.0!", fontsize=9, fontcolor="#444444"];
+  S3 [shape=ellipse, width=2.8, height=0.62, fixedsize=true, style=filled, fillcolor="#e3eefa", label="Gỡ module lạ", pos="545.0,-255.0!"];
+  p24 [shape=point, width=0, height=0, label="", pos="336.8,-234.0!"];
+  p25 [shape=point, width=0, height=0, label="", pos="445.0,-255.0!"];
+  p25 -> p24 [style=dashed, arrowhead=vee];
+  t26 [shape=plaintext, margin=0, height=0, width=0, label="«extend»", pos="406.2,-238.0!", fontsize=9, fontcolor="#444444"];
+  S4 [shape=ellipse, width=2.8, height=0.62, fixedsize=true, style=filled, fillcolor="#e3eefa", label="Bật hợp đồng ký quỹ
+làm module", pos="545.0,-315.0!"];
+  p27 [shape=point, width=0, height=0, label="", pos="300.5,-246.0!"];
+  p28 [shape=point, width=0, height=0, label="", pos="445.0,-315.0!"];
+  p27 -> p28 [style=dashed, arrowhead=vee];
+  t29 [shape=plaintext, margin=0, height=0, width=0, label="«include»", pos="406.2,-279.8!", fontsize=9, fontcolor="#444444"];
+  S5 [shape=ellipse, width=2.8, height=0.62, fixedsize=true, style=filled, fillcolor="#e3eefa", label="Phê duyệt của owner khác
+(ngưỡng ký lớn hơn 1)", pos="545.0,-375.0!"];
+  p30 [shape=point, width=0, height=0, label="", pos="300.5,-246.0!"];
+  p31 [shape=point, width=0, height=0, label="", pos="445.0,-375.0!"];
+  p31 -> p30 [style=dashed, arrowhead=vee];
+  t32 [shape=plaintext, margin=0, height=0, width=0, label="«extend»", pos="406.2,-317.0!", fontsize=9, fontcolor="#444444"];
+}

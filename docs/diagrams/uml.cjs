@@ -135,6 +135,80 @@ function usecase() {
   fs.writeFileSync(path.join(OUT, 'usecase.dot'), L.join('\n') + '\n');
 }
 
+// ───────────── Sơ đồ phân rã từng use case chính ─────────────
+// spec: { name, title, main: [id, nhãn], actors: [nhãn], subs: [{ label, rel: 'include'|'extend'|'gen' }] }
+// include: mũi tên nét đứt từ use case chính sang use case con; extend: ngược lại;
+// gen (tổng quát hóa): nét liền, đầu tam giác rỗng, từ use case con về use case chính.
+function decompose(spec) {
+  pid = 0;
+  const L = head(spec.name);
+  const DY = 60, MX = 250, SX = 545, RW = 93, SW = 100;
+  const n = spec.subs.length;
+  const y0 = 75, ys = spec.subs.map((_, i) => y0 + i * DY);
+  const my = (ys[0] + ys[n - 1]) / 2;
+  const top = 18, bot = ys[n - 1] + 42;
+  const c = [pt(L, MX - 115, top), pt(L, SX + 115, top), pt(L, SX + 115, bot), pt(L, MX - 115, bot)];
+  for (let i = 0; i < 4; i++) L.push(`  ${c[i]} -> ${c[(i + 1) % 4]} [arrowhead=none, color="#555555"];`);
+  text(L, (MX + SX) / 2, top + 14, 'Hệ thống CleanHandover', ', fontsize=12');
+  L.push(`  M [shape=ellipse, width=2.6, height=0.7, fixedsize=true, style=filled, fillcolor="#fdf1d6", label="${esc(spec.main[1])}", ${pos(MX, my)}];`);
+  // tác nhân xếp dọc bên trái, nối vào mép trái use case chính
+  const AY = 74, ay0 = my - ((spec.actors.length - 1) * (AY + 20)) / 2 - 24;
+  spec.actors.forEach((a, i) => {
+    const hand = actor(L, 30, ay0 + i * (AY + 20), a);
+    L.push(`  ${hand} -> ${pt(L, MX - RW, my)} [arrowhead=none];`);
+  });
+  spec.subs.forEach((s, i) => {
+    const id = `S${i}`;
+    L.push(`  ${id} [shape=ellipse, width=2.8, height=0.62, fixedsize=true, style=filled, fillcolor="#e3eefa", label="${esc(s.label)}", ${pos(SX, ys[i])}];`);
+    // điểm nối trải dọc mép phải elip chính để các mũi tên không dồn vào một chỗ
+    const dy = Math.max(-21, Math.min(21, (ys[i] - my) * 0.3));
+    const m = pt(L, MX + RW * Math.sqrt(1 - (dy / 25) ** 2), my + dy), e = pt(L, SX - SW, ys[i]);
+    if (s.rel === 'include') L.push(`  ${m} -> ${e} [style=dashed, arrowhead=vee];`);
+    else if (s.rel === 'extend') L.push(`  ${e} -> ${m} [style=dashed, arrowhead=vee];`);
+    else L.push(`  ${e} -> ${m} [arrowhead=empty, arrowsize=1.1];`);
+    if (s.rel !== 'gen') {
+      const t = 0.62, x0 = MX + RW, y0m = my + dy, lx = x0 + (SX - SW - x0) * t, ly = y0m + (ys[i] - y0m) * t;
+      text(L, lx, ly - 9, `«${s.rel}»`, ', fontsize=9, fontcolor="#444444"');
+    }
+  });
+  L.push('}');
+  fs.writeFileSync(path.join(OUT, `${spec.name}.dot`), L.join('\n') + '\n');
+}
+
+decompose({ name: 'uc01', main: ['UC01', 'Tạo giao dịch'], actors: ['Người bán'], subs: [
+  { label: 'Nhập người mua, giá\nvà hạn chót', rel: 'include' },
+  { label: 'Chọn tập owner mới\nvà ngưỡng ký', rel: 'include' },
+  { label: 'Khai báo danh sách\ntài sản chào bán', rel: 'include' },
+  { label: 'Xác minh ví Safe chính thức\nvà quyền owner', rel: 'include' },
+] });
+decompose({ name: 'uc02', main: ['UC02', 'Chuẩn bị ví'], actors: ['Người bán'], subs: [
+  { label: 'Kiểm tra trạng thái ví\n(UC03)', rel: 'include' },
+  { label: 'Gỡ guard\nvà module guard', rel: 'extend' },
+  { label: 'Đổi fallback handler\nkhông được chấp nhận', rel: 'extend' },
+  { label: 'Gỡ module lạ', rel: 'extend' },
+  { label: 'Bật hợp đồng ký quỹ\nlàm module', rel: 'include' },
+  { label: 'Phê duyệt của owner khác\n(ngưỡng ký lớn hơn 1)', rel: 'extend' },
+] });
+decompose({ name: 'uc04', main: ['UC04', 'Nạp tiền và khai báo\ntài sản kỳ vọng'], actors: ['Người mua'], subs: [
+  { label: 'Xem điều kiện và\ntài sản chào bán', rel: 'include' },
+  { label: 'Chọn tập tài sản kỳ vọng', rel: 'include' },
+  { label: 'Kiểm tra trạng thái ví\n(UC03)', rel: 'include' },
+  { label: 'Ký quỹ đúng số tiền ETH', rel: 'include' },
+] });
+decompose({ name: 'uc05', main: ['UC05', 'Hoàn tất bàn giao'], actors: ['Người mua', 'Người xem'], subs: [
+  { label: 'Kiểm tra ví không đổi\n(nonce) từ lúc nạp tiền', rel: 'include' },
+  { label: 'Đổi owner và\nđặt ngưỡng ký mới', rel: 'include' },
+  { label: 'Hợp đồng ký quỹ\ntự gỡ khỏi module', rel: 'include' },
+  { label: 'Kiểm tra bảy điều kiện\nbàn giao sạch và tài sản', rel: 'include' },
+  { label: 'Ghi có tiền cho người bán', rel: 'include' },
+] });
+decompose({ name: 'uc06', main: ['UC06', 'Hủy giao dịch'], actors: ['Người bán', 'Người mua', 'Người xem'], subs: [
+  { label: 'Người bán hủy\n(trước khi hoàn tất)', rel: 'gen' },
+  { label: 'Người mua hủy khi ví bị\nthay đổi hoặc thiếu tài sản', rel: 'gen' },
+  { label: 'Hủy khi quá hạn\n(bất kỳ ai)', rel: 'gen' },
+  { label: 'Hoàn tiền cho người mua\n(nếu đã nạp)', rel: 'extend' },
+] });
+
 const P = { S: 'Người bán', B: 'Người mua', E: 'CleanHandoverEscrow', V: 'SafeWalletVerifier', C: 'Asset checker', W: 'Ví Safe' };
 const parts = (...ids) => ids.map((id) => [id, P[id]]);
 
