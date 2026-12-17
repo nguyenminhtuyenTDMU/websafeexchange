@@ -418,7 +418,7 @@ pres.addSection({ title: 'Kết quả' });
     s.addText(d, { x: M + 0.6, y, w: 8, h: 0.42, fontSize: 16, color: C.background1, valign: 'middle', margin: 0, isTextBox: true });
   });
   s.addText('Mã nguồn: github.com/nguyenminhtuyenTDMU/websafeexchange', { x: M, y: 4.85, w: 9, h: 0.3, fontSize: 12, color: C.accent5, margin: 0, isTextBox: true });
-  s.addNotes('Chiếu video demo (2 phút 40 giây). Nếu video lỗi, dùng ảnh chụp trong báo cáo chương 4. Không demo trực tiếp vì mạng Sepolia có thể chậm.');
+  s.addNotes('Chiếu bản video demo rút gọn (2 phút 40 giây, không có phần mở đầu); bản đầy đủ khoảng 5 phút đã nộp kèm hồ sơ. Nếu video lỗi, dùng ảnh chụp trong báo cáo chương 4. Không demo trực tiếp vì mạng Sepolia có thể chậm.');
 }
 
 // ── 12. Kết luận ──
