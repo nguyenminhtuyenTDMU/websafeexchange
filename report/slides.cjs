@@ -295,12 +295,12 @@ const code = (s, lines, x, y, w, h, size = 11) => {
   ];
   items.forEach(([t, h, c, d], i) => {
     const col = i % 2, row = Math.floor(i / 2);
-    const x = M + col * 4.6, y = 1.2 + row * 1.75;
-    card(s, x, y, 4.4, 1.6, C.background2);
+    const x = M + col * 4.6, y = 1.15 + row * 1.85;
+    card(s, x, y, 4.4, 1.72, C.background2);
     tag(s, t, x + 0.15, y + 0.15, C.text2, C.background1, 0.55);
-    s.addText(h, { x: x + 0.8, y: y + 0.13, w: 3.5, h: 0.34, fontSize: 13, bold: true, color: C.text2, valign: 'middle', margin: 0, isTextBox: true });
-    s.addText(c, { x: x + 0.15, y: y + 0.58, w: 4.1, h: 0.45, fontSize: 10.5, fontFace: MONO, color: C.accent1, valign: 'top', margin: 0, isTextBox: true });
-    s.addText(d, { x: x + 0.15, y: y + 1.03, w: 4.1, h: 0.5, fontSize: 11, color: C.text1, valign: 'top', margin: 0, isTextBox: true });
+    s.addText(h, { x: x + 0.8, y: y + 0.13, w: 3.5, h: 0.34, fontSize: 15, bold: true, color: C.text2, valign: 'middle', margin: 0, isTextBox: true });
+    s.addText(c, { x: x + 0.15, y: y + 0.55, w: 4.1, h: 0.5, fontSize: 12, fontFace: MONO, color: C.accent1, valign: 'top', margin: 0, isTextBox: true });
+    s.addText(d, { x: x + 0.15, y: y + 1.08, w: 4.1, h: 0.58, fontSize: 13, color: C.text1, valign: 'top', margin: 0, isTextBox: true });
   });
 }
 
@@ -315,25 +315,25 @@ const code = (s, lines, x, y, w, h, size = 11) => {
   ];
   steps.forEach(([k, h, d], i) => {
     const x = M + i * 3.07;
-    card(s, x, 1.2, 2.86, 1.45, C.background2);
+    card(s, x, 1.15, 2.86, 1.55, C.background2);
     s.addText(k, { x: x + 0.15, y: 1.28, w: 0.4, h: 0.4, fontSize: 22, bold: true, color: C.accent1, margin: 0, isTextBox: true });
     s.addText(h, { x: x + 0.6, y: 1.3, w: 2.1, h: 0.36, fontSize: 14, bold: true, color: C.text2, valign: 'middle', margin: 0, isTextBox: true });
-    s.addText(d, { x: x + 0.15, y: 1.8, w: 2.6, h: 0.75, fontSize: 10, fontFace: MONO, color: C.text1, valign: 'top', margin: 0, isTextBox: true });
+    s.addText(d, { x: x + 0.15, y: 1.75, w: 2.6, h: 0.9, fontSize: 12, fontFace: MONO, color: C.text1, valign: 'top', margin: 0, isTextBox: true });
   });
   code(s, [
     '// chữ ký kiểu v = 1, 65 byte mỗi owner, sắp theo địa chỉ tăng dần',
     'sig = pad32(owner) ‖ 0x00…00 (32 byte) ‖ 0x01',
     '// Safe chấp nhận nếu approvedHashes[owner][hash] == 1 hoặc owner == msg.sender',
-  ], M, 2.85, 9, 1.0, 11);
+  ], M, 2.85, 9, 1.1, 12);
   s.addText('Gỡ module lạ: disableModule(prev, module), với prev là phần tử đứng trước trong danh sách liên kết của Safe (SENTINEL = 0x…01 nếu đứng đầu).',
-    { x: M, y: 4.0, w: 9, h: 0.6, fontSize: 12, color: C.text1, valign: 'top', margin: 0, isTextBox: true });
+    { x: M, y: 4.1, w: 9, h: 0.7, fontSize: 14, color: C.text1, valign: 'top', margin: 0, isTextBox: true });
 }
 
 // ── 8. Dapp ──
 pres.addSection({ title: 'Ứng dụng' });
 {
   const s = content('Ứng dụng', 'Dapp: ví Safe, trợ lý bàn giao và kiểm tra ví',
-    'Dapp chạy hoàn toàn trong trình duyệt, không có máy chủ. Bên trái là trợ lý của người bán: đọc mặt nạ bit của hợp đồng, chỉ ra điều kiện chưa đạt và cách khắc phục; trợ lý chạy theo quy tắc cố định, không dùng AI. Bên phải là màn kiểm tra ví: dán một địa chỉ Safe bất kỳ là thấy ví có module lạ hay guard không, người mua dùng trước khi mua và sau bàn giao.');
+    'Dapp chạy hoàn toàn trong trình duyệt, không có máy chủ. Bên trái là trợ lý của người bán: đọc mặt nạ bit của hợp đồng, chỉ ra điều kiện chưa đạt và cách khắc phục. Bên phải là màn kiểm tra ví: dán một địa chỉ Safe bất kỳ là thấy ví có module lạ hay guard không, người mua dùng trước khi mua và sau bàn giao.');
   const shadow = { shadow: { type: 'outer', color: '000000', opacity: 0.18, blur: 6, offset: 2, angle: 90 } };
   const shots = [
     ['02-ban-vua-tao-gd.png', 'Trợ lý chỉ điều kiện chưa đạt, bấm nút để chuẩn bị ví'],
@@ -342,7 +342,7 @@ pres.addSection({ title: 'Ứng dụng' });
   shots.forEach(([f, cap], i) => {
     const x = M + i * 4.6;
     fit(s, png(f, IMG), x, 1.15, 4.4, 2.6, shadow);
-    s.addText(cap, { x, y: 3.8, w: 4.4, h: 0.25, fontSize: 10, color: C.accent4, align: 'center', margin: 0, isTextBox: true });
+    s.addText(cap, { x, y: 3.8, w: 4.4, h: 0.28, fontSize: 12, color: C.accent4, align: 'center', margin: 0, isTextBox: true });
   });
   const pts = [
     ['Một nguồn sự thật', 'Kết quả đọc từ hợp đồng; mỗi điều kiện gắn mã T và cách khắc phục'],
@@ -352,7 +352,7 @@ pres.addSection({ title: 'Ứng dụng' });
   pts.forEach(([h, d], i) => {
     const x = M + i * 3.07;
     s.addText([{ text: h, options: { bold: true, color: C.text2, breakLine: true } }, { text: d }],
-      { x, y: 4.15, w: 2.9, h: 0.8, fontSize: 11, color: C.text1, valign: 'top', margin: 0, isTextBox: true });
+      { x, y: 4.15, w: 2.95, h: 0.95, fontSize: 12.5, color: C.text1, valign: 'top', margin: 0, isTextBox: true });
   });
 }
 
