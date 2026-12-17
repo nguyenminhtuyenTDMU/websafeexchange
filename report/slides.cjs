@@ -118,7 +118,7 @@ pres.addSection({ title: 'Mở đầu' });
     ['Xác minh tài sản', 'ETH, ERC-20, ERC-721, quyền owner theo Ownable'],
     ['Kiến trúc hai trục', 'Trục loại ví và trục loại tài sản, cắm thêm được'],
     ['Mô hình nguy cơ', '13 kịch bản tấn công và bộ kiểm thử chứng minh'],
-    ['Dapp và trợ lý', 'Chỉ ra từng điều kiện chưa đạt và cách khắc phục'],
+    ['Dapp có hướng dẫn', 'Chỉ ra từng điều kiện chưa đạt và cách khắc phục'],
     ['Công khai', 'Chạy trên Sepolia, mã nguồn xác minh trên Etherscan, tự kiểm chứng được'],
   ];
   const cw = 2.85, ch = 1.55, gx = 0.225, gy = 0.3;
@@ -332,11 +332,11 @@ const code = (s, lines, x, y, w, h, size = 11) => {
 // ── 8. Dapp ──
 pres.addSection({ title: 'Ứng dụng' });
 {
-  const s = content('Ứng dụng', 'Dapp: ví Safe, trợ lý bàn giao và kiểm tra ví',
-    'Dapp chạy hoàn toàn trong trình duyệt, không có máy chủ. Bên trái là trợ lý của người bán: đọc mặt nạ bit hợp đồng trả về nên giao diện và hợp đồng không thể đánh giá khác nhau; người dùng tạo ví Safe, xem ví của mình và chuẩn bị ví ngay trong dapp, các owner phê duyệt rồi thực thi bằng approveHash, không cần mở Safe{Wallet}. Bên phải là màn kiểm tra ví: dán một địa chỉ Safe bất kỳ là thấy ví có module lạ, guard hay không, dùng chính hàm checkReadiness của verifier, không cần kết nối ví. Người mua dùng để xem ví trước khi mua và xác nhận lại sau bàn giao.');
+  const s = content('Ứng dụng', 'Dapp: ví Safe, hướng dẫn bàn giao và kiểm tra ví',
+    'Dapp chạy hoàn toàn trong trình duyệt, không có máy chủ. Bên trái là phần hướng dẫn của người bán: đọc mặt nạ bit hợp đồng trả về nên giao diện và hợp đồng không thể đánh giá khác nhau; người dùng tạo ví Safe, xem ví của mình và chuẩn bị ví ngay trong dapp, các owner phê duyệt rồi thực thi bằng approveHash, không cần mở Safe{Wallet}. Bên phải là màn kiểm tra ví: dán một địa chỉ Safe bất kỳ là thấy ví có module lạ, guard hay không, dùng chính hàm checkReadiness của verifier, không cần kết nối ví. Người mua dùng để xem ví trước khi mua và xác nhận lại sau bàn giao.');
   const shadow = { shadow: { type: 'outer', color: '000000', opacity: 0.18, blur: 6, offset: 2, angle: 90 } };
   const shots = [
-    ['02-ban-vua-tao-gd.png', 'Trợ lý chỉ điều kiện chưa đạt, bấm nút để chuẩn bị ví'],
+    ['02-ban-vua-tao-gd.png', 'Phần hướng dẫn chỉ điều kiện chưa đạt, bấm nút để chuẩn bị ví'],
     ['12-kiem-tra-vi.png', 'Kiểm tra ví sau bàn giao: ví sạch, owner là người mua'],
   ];
   shots.forEach(([f, cap], i) => {
@@ -427,7 +427,7 @@ pres.addSection({ title: 'Kết luận' });
   const s = content('Kết luận', 'Kết luận',
     'Đạt đủ các mục tiêu đề cương. Hạn chế chính là quyền đã ủy thác ra ngoài ví, như allowance hay chữ ký đã lưu, không phát hiện được bằng cách đọc trạng thái ví; hệ thống chưa được kiểm toán độc lập. Hướng phát triển bám đề cương: niêm yết công khai, hồ sơ uy tín, mở rộng loại tài sản và loại ví.');
   const cols = [
-    ['Đạt được', C.accent1, ['Hợp đồng ký quỹ bàn giao nguyên tử, không khóa quản trị', 'Kiến trúc hai trục, adapter cho Safe', '13 kịch bản tấn công có bằng chứng kiểm chứng', 'Dapp: ví Safe, trợ lý, tra cứu, kiểm tra ví; chạy trên Sepolia']],
+    ['Đạt được', C.accent1, ['Hợp đồng ký quỹ bàn giao nguyên tử, không khóa quản trị', 'Kiến trúc hai trục, adapter cho Safe', '13 kịch bản tấn công có bằng chứng kiểm chứng', 'Dapp: ví Safe, hướng dẫn bàn giao, tra cứu, kiểm tra ví; chạy trên Sepolia']],
     ['Hạn chế', C.accent2, ['Quyền đã ủy thác ra ngoài ví (allowance, chữ ký đã lưu)', 'Token rebase, thu phí khi chuyển', 'Giới hạn 10 owner, 20 tài sản', 'Chưa kiểm toán độc lập']],
     ['Hướng phát triển', C.accent6, ['Niêm yết công khai, hồ sơ uy tín on-chain', 'Tài sản DeFi, quyền DAO; ví ERC-4337', 'Bàn giao đa mạng', 'Subgraph, WalletConnect, kiểm chứng hình thức']],
   ];

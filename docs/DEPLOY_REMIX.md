@@ -44,7 +44,7 @@ Optimization Yes / 200 → EVM `cancun`. Constructor arguments thường đượ
 | CompatibilityFallbackHandler **1.5.0** (dùng làm `allowedFallbackHandler` cho Safe 1.5.0) | `0x3EfCBb83A4A7AfcB4F68D501E2c2203a38be77f4` |
 | CompatibilityFallbackHandler 1.4.1 (cho Safe 1.4.1) | `0xfd0732Dc9E303f09fCEf3a7388Ad10A83459Ec99` |
 
-`allowedFallbackHandler` phải đúng handler mà Safe đang dùng (xem trên app.safe.global → Settings → Setup, hoặc hỏi trợ lý).
+`allowedFallbackHandler` phải đúng handler mà Safe đang dùng (xem trên app.safe.global → Settings → Setup, hoặc xem phần hướng dẫn bàn giao trong dapp).
 
 ## 6. Chạy thử một giao dịch bàn giao trên Sepolia
 
@@ -75,7 +75,7 @@ Cần **hai tài khoản MetaMask**: người bán (S) và người mua (B).
       `safeTxGas`, `baseGas`, `gasPrice` = 0, `gasToken`, `refundReceiver` = `0x0000000000000000000000000000000000000000`,
       `signatures` = (bước 2). Xác nhận MetaMask.
    5. Kiểm tra `isModuleEnabled(<địa chỉ escrow>)` = true.
-4. **(S / trợ lý) Kiểm tra sẵn sàng**: gọi `getReadiness(tradeId)` trên Remix → phải trả về `0, 0`.
+4. **(S / phần hướng dẫn) Kiểm tra sẵn sàng**: gọi `getReadiness(tradeId)` trên Remix → phải trả về `0, 0`.
 5. **(B) Nạp tiền**: đổi tài khoản MetaMask sang B, đọc `trades(tradeId)` để lấy `termsHash` và `getAssets(tradeId)`
    để xem danh sách người bán chào. Gọi `deposit(tradeId, termsHash, expectedAssets)` với VALUE = giá, trong đó
    `expectedAssets` là tập tài sản B kỳ vọng, mỗi mục phải trùng một mục trong danh sách chào bán, ví dụ

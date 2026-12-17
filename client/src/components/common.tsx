@@ -172,7 +172,7 @@ export function AssetLabel({ a }: { a: AssetSpec }) {
   return <span>quyền owner của {tok}</span>;
 }
 
-// ───────── Báo cáo kiểm định (trợ lý bàn giao) ─────────
+// ───────── Báo cáo kiểm định (phần hướng dẫn bàn giao) ─────────
 
 const PILL = "inline-flex items-center gap-1 justify-self-start rounded px-1.5 py-0.5 text-[11px] font-bold tracking-wide";
 const PassPill = () => <span className={cn(PILL, "bg-signal/30 text-foreground")}><CircleCheck className="h-3.5 w-3.5" aria-hidden />ĐẠT</span>;

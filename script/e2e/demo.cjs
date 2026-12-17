@@ -173,7 +173,7 @@ const initScript = ({ RPC, ACC }) => {
     await page.getByText("Báo cáo kiểm tra ví trước khi nạp tiền").waitFor();
 
     console.log("4. Chuẩn bị ví");
-    await cap("Trợ lý đọc mặt nạ bit từ hợp đồng: còn 1 điều kiện chưa đạt, hợp đồng ký quỹ chưa là module", 3500);
+    await cap("Phần hướng dẫn đọc mặt nạ bit từ hợp đồng: còn 1 điều kiện chưa đạt, hợp đồng ký quỹ chưa là module", 3500);
     await cap("Bấm nút ngay tại đây, ví Safe gọi enableModule. Ví nhiều owner thì từng người phê duyệt", 800);
     await tap(page.getByRole("button", { name: "Bật hợp đồng ký quỹ làm module" }));
     await toast("Ví đã thực hiện");
