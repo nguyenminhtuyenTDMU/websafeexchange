@@ -135,7 +135,7 @@ pres.addSection({ title: 'Mở đầu' });
 pres.addSection({ title: 'Thiết kế' });
 {
   const s = content('Thiết kế', '"Bàn giao sạch" và 13 kịch bản tấn công',
-    'Định nghĩa trung tâm của đề tài: ví được coi là bàn giao sạch khi đồng thời thỏa bảy điều kiện cấu hình và người mua còn nhận đủ tài sản mình kỳ vọng. Guard, module guard và fallback handler không có hàm đọc, verifier đọc thẳng khe lưu trữ qua getStorageAt. Bên phải là các kịch bản còn lại của mô hình nguy cơ, mỗi kịch bản có cơ chế phòng thủ và ca kiểm thử riêng. T13 là giới hạn đã biết: allowance cấp từ trước không lộ ra khi đọc trạng thái ví.');
+    'Định nghĩa trung tâm: ví bàn giao sạch khi thỏa đồng thời bảy điều kiện cấu hình bên trái và người mua nhận đủ tài sản kỳ vọng. Bên phải là các kịch bản xảy ra theo thời gian, mỗi kịch bản có cơ chế chặn và ca kiểm thử riêng. T13, allowance cấp từ trước, là giới hạn đã biết.');
   const conds = [
     ['T7', 'Ví chạy mã Safe chính thức'], ['T1', 'Owner đúng bằng tập mới'], ['T2', 'Ngưỡng ký đúng thỏa thuận'],
     ['T3', 'Không còn module nào'], ['T4', 'Không có guard'], ['T4b', 'Không có module guard'], ['T5', 'Fallback handler hợp lệ'],
@@ -230,7 +230,7 @@ const code = (s, lines, x, y, w, h, size = 11) => {
 };
 {
   const s = content('Cơ chế', 'Thuật toán bàn giao finalizeHandover',
-    'Toàn bộ bàn giao nằm trong một giao dịch. Bước 1 so nonce: Safe tăng nonce trước khi chạy giao dịch của owner, nên nonce không đổi nghĩa là ví chưa bị đụng tới từ lúc nạp tiền và hàm không bị gọi lồng trong giao dịch của ví. Bước 2 hợp đồng, với vai trò module, gửi lần lượt các lệnh đổi owner. Mẹo danh sách liên kết: addOwner chèn owner mới vào đầu danh sách, nên sau khi thêm, owner cũ đầu tiên luôn đứng ngay sau newOwners[0]; xóa xong một owner cũ thì owner cũ kế tiếp lại đứng sau newOwners[0]. Vì vậy mọi lời gọi removeOwner dùng chung tham số prev, không cần duyệt danh sách. Ngưỡng tạm bằng 1 để việc xóa không vi phạm ràng buộc ngưỡng ≤ số owner. Hợp đồng là module duy nhất nên đứng ngay sau SENTINEL và tự gỡ được bằng disableModule(SENTINEL, this). Bước 3 kiểm lại toàn bộ; mặt nạ khác 0 thì revert, mọi thay đổi bị hoàn tác. Bước 4 chỉ ghi có, người bán tự rút (pull payment).');
+    'Toàn bộ bàn giao nằm trong một giao dịch, gồm bốn bước. Một, so nonce: nonce không đổi nghĩa là ví chưa bị đụng tới từ lúc nạp tiền. Hai, hợp đồng với vai trò module đổi owner: addOwner chèn owner mới vào đầu danh sách liên kết, nên owner cũ cần xóa luôn đứng ngay sau newOwners[0], mỗi lần xóa chỉ mất O(1). Ngưỡng tạm bằng 1 rồi đặt lại ngưỡng thật, cuối cùng hợp đồng tự gỡ module. Ba, kiểm lại toàn bộ, chỉ cần một điều kiện sai là revert, ví và tiền về nguyên trạng. Bốn, chỉ ghi có cho người bán, người bán tự rút.');
   code(s, [
     'require status == FUNDED',
     'require wallet.nonce() == nonceAtFunding   // T8',
@@ -262,7 +262,7 @@ const code = (s, lines, x, y, w, h, size = 11) => {
 // ── 7b. Đọc cấu hình ẩn ──
 {
   const s = content('Cơ chế', 'Đọc cấu hình ẩn của ví thành mặt nạ bit',
-    'Bộ xác minh trả về một số nguyên, mỗi bit là một điều kiện chưa đạt; bằng 0 nghĩa là đạt hết. Hợp đồng và giao diện dùng chung con số này nên không thể đánh giá khác nhau. Singleton đọc qua masterCopy(): proxy tự trả lời từ khe 0 nên singleton giả không can thiệp được. Guard, module guard, fallback handler không có hàm đọc; Safe lưu chúng ở khe có địa chỉ là keccak256 của một chuỗi cố định, verifier đọc thẳng bằng getStorageAt. Ví dụ mặt nạ 0x80 nghĩa là chỉ còn thiếu việc bật hợp đồng ký quỹ làm module.');
+    'Bộ xác minh trả về một số nguyên, mỗi bit là một điều kiện chưa đạt, bằng 0 là đạt hết. Hợp đồng và giao diện dùng chung con số này nên không thể đánh giá khác nhau. Guard, module guard và fallback handler không có hàm đọc, nên verifier đọc thẳng khe lưu trữ bằng getStorageAt. Ví dụ 0x80 nghĩa là chỉ còn thiếu bật hợp đồng ký quỹ làm module.');
   const rows = [
     ['Bit', 'Điều kiện', 'Cách đọc'],
     ['0', 'Singleton chính thức (T7)', 'masterCopy() trong danh sách 8 singleton'],
@@ -286,7 +286,7 @@ const code = (s, lines, x, y, w, h, size = 11) => {
 // ── 7c. Chống gian lận theo thời gian ──
 {
   const s = content('Cơ chế', 'Chống gian lận theo thời gian',
-    'Bốn cơ chế cho các kịch bản xảy ra theo thời gian. termsHash gắn mạng, địa chỉ hợp đồng, mã giao dịch, người bán và toàn bộ tham số: người mua nạp tiền kèm giá trị băm mình đã xem, người bán đổi điều kiện là lệch hash và giao dịch nạp bị từ chối (T9). Nonce chụp lúc nạp tiền chặn mọi giao dịch của người bán sau đó (T8) và cho người mua quyền hủy. Tập tài sản kỳ vọng phải là tập con của danh sách chào bán, kiểm bằng hai vòng lặp, chặn bởi MAX_ASSETS bằng 20 nên chi phí gas có giới hạn. Tiền không bao giờ được đẩy ra trong lúc bàn giao, chỉ ghi có rồi người nhận tự rút; kết hợp khóa nonReentrant nên không gọi lại được (T12).');
+    'Bốn cơ chế. termsHash: người mua nạp tiền kèm giá trị băm điều kiện mình đã xem, người bán sửa điều kiện là nạp bị từ chối. Khóa nonce: mọi giao dịch của người bán sau khi nạp đều khóa bàn giao và cho người mua hủy lấy lại tiền. Tài sản kỳ vọng phải nằm trong danh sách chào bán, tối đa 20 nên gas có giới hạn. Cuối cùng, tiền chỉ được ghi có rồi tự rút, kèm nonReentrant nên không gọi lại được.');
   const items = [
     ['T9', 'Cam kết điều kiện', 'termsHash = keccak256(chainid, contract, id, seller, params)', 'deposit(id, termsHash đã xem): lệch hash là TermsMismatch'],
     ['T8', 'Khóa bằng nonce', 'nonceAtFunding = wallet.nonce()', 'Nonce đổi: không hoàn tất được, người mua hủy lấy lại tiền'],
@@ -307,7 +307,7 @@ const code = (s, lines, x, y, w, h, size = 11) => {
 // ── 7d. Đa chữ ký trên chuỗi ──
 {
   const s = content('Cơ chế', 'Ký đa chữ ký ngay trên chuỗi',
-    'Dapp soạn sẵn giao dịch chuẩn bị ví theo thứ tự: gỡ guard, gỡ module guard, đổi fallback handler, gỡ từng module lạ, bật hợp đồng ký quỹ. Với mỗi giao dịch, dapp tính safeTxHash bằng getTransactionHash tại nonce hiện tại của ví. Từng owner gọi approveHash(hash), Safe ghi approvedHashes[owner][hash] = 1. Owner cuối cùng gọi execTransaction với chuỗi chữ ký kiểu v = 1: mỗi chữ ký 65 byte gồm địa chỉ owner, 32 byte 0 và byte 01, sắp theo địa chỉ tăng dần; người gửi cũng được tính là một chữ ký. Không cần dịch vụ thu thập chữ ký ngoài chuỗi. Khi gỡ module, phải truyền đúng phần tử đứng trước trong danh sách liên kết; dapp tính từ getModulesPaginated.');
+    'Dapp soạn sẵn các giao dịch chuẩn bị ví. Với mỗi giao dịch, từng owner gọi approveHash để phê duyệt ngay trên chuỗi, owner cuối gọi execTransaction với chữ ký kiểu v bằng 1. Nhờ vậy không cần dịch vụ thu thập chữ ký ngoài chuỗi hay ứng dụng Safe{Wallet}.');
   const steps = [
     ['1', 'Soạn', 'safeTxHash = getTransactionHash(to, data, …, nonce)'],
     ['2', 'Phê duyệt', 'Mỗi owner: approveHash(safeTxHash)'],
@@ -333,7 +333,7 @@ const code = (s, lines, x, y, w, h, size = 11) => {
 pres.addSection({ title: 'Ứng dụng' });
 {
   const s = content('Ứng dụng', 'Dapp: ví Safe, trợ lý bàn giao và kiểm tra ví',
-    'Dapp chạy hoàn toàn trong trình duyệt, không có máy chủ. Bên trái là trợ lý của người bán: đọc mặt nạ bit hợp đồng trả về nên giao diện và hợp đồng không thể đánh giá khác nhau; người dùng tạo ví Safe, xem ví của mình và chuẩn bị ví ngay trong dapp, các owner phê duyệt rồi thực thi bằng approveHash, không cần mở Safe{Wallet}. Bên phải là màn kiểm tra ví: dán một địa chỉ Safe bất kỳ là thấy ví có module lạ, guard hay không, dùng chính hàm checkReadiness của verifier, không cần kết nối ví. Người mua dùng để xem ví trước khi mua và xác nhận lại sau bàn giao.');
+    'Dapp chạy hoàn toàn trong trình duyệt, không có máy chủ. Bên trái là trợ lý của người bán: đọc mặt nạ bit của hợp đồng, chỉ ra điều kiện chưa đạt và cách khắc phục; trợ lý chạy theo quy tắc cố định, không dùng AI. Bên phải là màn kiểm tra ví: dán một địa chỉ Safe bất kỳ là thấy ví có module lạ hay guard không, người mua dùng trước khi mua và sau bàn giao.');
   const shadow = { shadow: { type: 'outer', color: '000000', opacity: 0.18, blur: 6, offset: 2, angle: 90 } };
   const shots = [
     ['02-ban-vua-tao-gd.png', 'Trợ lý chỉ điều kiện chưa đạt, bấm nút để chuẩn bị ví'],
@@ -360,7 +360,7 @@ pres.addSection({ title: 'Ứng dụng' });
 pres.addSection({ title: 'Kết quả' });
 {
   const s = content('Kết quả', 'Kiểm thử: không vi phạm bất biến nào',
-    'Ba lớp kiểm chứng. Kiểm thử theo kịch bản: 38 ca, chạy cả trên Safe 1.4.1 và 1.5.0. Fuzz: 7 seed, mỗi seed 1000 kịch bản ngẫu nhiên, kiểm bốn bất biến sau mỗi kịch bản. Trong đó có 960 lần thử bọc finalize trong giao dịch của người bán, không lần nào thành công. Slither và Mythril không phát hiện lỗi ngoài mô hình nguy cơ.');
+    'Ba lớp kiểm chứng. 38 ca kiểm thử theo kịch bản trên Safe 1.4.1 và 1.5.0. Fuzz 7.000 kịch bản ngẫu nhiên, kiểm bốn bất biến sau mỗi kịch bản; trong đó 960 lần thử gian lận T8, không lần nào thành công. Slither và Mythril không phát hiện lỗi ngoài mô hình nguy cơ.');
   const stats = [['38', 'ca kiểm thử theo kịch bản'], ['7.000', 'kịch bản fuzz, 3 biến thể Safe'], ['0', 'vi phạm bất biến'], ['960 / 0', 'lần gian lận T8 / thành công']];
   stats.forEach(([v, l], i) => {
     const y = 1.2 + i * 0.85;
@@ -418,7 +418,7 @@ pres.addSection({ title: 'Kết quả' });
     s.addText(d, { x: M + 0.6, y, w: 8, h: 0.42, fontSize: 16, color: C.background1, valign: 'middle', margin: 0, isTextBox: true });
   });
   s.addText('Mã nguồn: github.com/nguyenminhtuyenTDMU/websafeexchange', { x: M, y: 4.85, w: 9, h: 0.3, fontSize: 12, color: C.accent5, margin: 0, isTextBox: true });
-  s.addNotes('Chiếu video demo (khoảng 5 phút) hoặc chuyển sang trình duyệt có MetaMask ở mạng Sepolia. Nếu mạng chậm, dùng ảnh chụp trong báo cáo chương 4.');
+  s.addNotes('Chiếu video demo (2 phút 40 giây). Nếu video lỗi, dùng ảnh chụp trong báo cáo chương 4. Không demo trực tiếp vì mạng Sepolia có thể chậm.');
 }
 
 // ── 12. Kết luận ──
@@ -455,5 +455,13 @@ pres.addSection({ title: 'Kết luận' });
 (async () => {
   await pres.writeFile({ fileName: OUT });
   if (APPLY_THEME) await require(APPLY_THEME).applyTheme(OUT, THEME);
+  // hiệu ứng chuyển slide Fade nhẹ cho mọi slide (pptxgenjs không hỗ trợ sẵn)
+  const JSZip = require('jszip');
+  const zip = await JSZip.loadAsync(fs.readFileSync(OUT));
+  for (const f of Object.keys(zip.files).filter((f) => /^ppt\/slides\/slide\d+\.xml$/.test(f))) {
+    const xml = await zip.file(f).async('string');
+    if (!xml.includes('<p:transition')) zip.file(f, xml.replace('</p:clrMapOvr>', '</p:clrMapOvr><p:transition spd="med"><p:fade/></p:transition>'));
+  }
+  fs.writeFileSync(OUT, await zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' }));
   console.log(`Đã tạo ${OUT} (${n + 1} slide)`);
 })();
