@@ -1,5 +1,5 @@
 // Nội dung báo cáo. Mỗi phần tử: { h1|h2|h3|h4: text } | { p: text } | { ul: [..] } | { fig, img, w } | { table, cols, rows, widths }
-// Trong đoạn văn: **đậm**, `mã` (font Courier New).
+// Trong đoạn văn: **đậm**, `mã` (giữ Times New Roman như chữ thường, theo Điều 43).
 
 const front = {
   camDoan: [

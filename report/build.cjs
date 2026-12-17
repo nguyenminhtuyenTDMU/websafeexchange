@@ -56,7 +56,7 @@ function runs(text, base = {}) {
   text = fixCite(fixRefs(text));
   return text.split(/(\*\*.+?\*\*|`.+?`)/g).filter(Boolean).map((part) => {
     if (part.startsWith('**')) return new TextRun({ ...base, text: part.slice(2, -2), bold: true });
-    if (part.startsWith('`')) return new TextRun({ ...base, text: part.slice(1, -1), font: 'Courier New', size: (base.size || SIZE) - 4 });
+    if (part.startsWith('`')) return new TextRun({ ...base, text: part.slice(1, -1) }); // quy định: toàn bài Times New Roman 14
     return new TextRun({ ...base, text: part });
   });
 }
