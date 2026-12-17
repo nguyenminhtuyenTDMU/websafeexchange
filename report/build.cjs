@@ -172,7 +172,7 @@ const logoSize = jpgSize(LOGO);
 const coverLine = (text, size, extra = {}) => new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 120, after: 120 }, ...extra,
   children: [new TextRun({ text, bold: true, size })] });
 // dòng dài xuống hàng thì canh thẳng dưới phần giá trị (thụt treo bằng độ rộng nhãn)
-const info = (label, value, hang = 0) => new Paragraph({ indent: { left: 1701 + hang, hanging: hang }, spacing: { before: 120, after: 120 }, children: [
+const info = (label, value, hang = 0) => new Paragraph({ indent: { left: 1100 + hang, hanging: hang }, spacing: { before: 120, after: 120 }, children: [
   new TextRun({ text: `${label}: ${value}`, bold: true, size: 26 })] });
 const coverPage = () => [
   coverLine('TRƯỜNG ĐẠI HỌC THỦ DẦU MỘT', 32, { spacing: { before: 0, after: 120 } }),
@@ -189,7 +189,7 @@ const coverPage = () => [
   info('Lớp', 'D21HTTT01'),
   info('Khoá', '2021 – 2026'),
   info('Ngành', 'Hệ thống thông tin'),
-  info('Chương trình đào tạo', 'Kỹ thuật phần mềm và Hệ thống thông tin', 2600),
+  info('Chương trình đào tạo', 'Kỹ thuật phần mềm và Hệ thống thông tin'),
   info('Giảng viên hướng dẫn', 'ThS. Hồ Đắc Hưng'),
   new Paragraph({ spacing: { before: 1800 }, children: [] }),
   coverLine('Thành phố Hồ Chí Minh, tháng 12 năm 2026', 26),
