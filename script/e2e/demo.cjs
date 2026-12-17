@@ -128,6 +128,8 @@ const initScript = ({ RPC, ACC }) => {
   };
   const hover = async (loc, hold = 1500) => { await loc.waitFor(); await moveTo(loc); await pause(hold); };
   const tap = async (loc) => { await loc.waitFor(); await moveTo(loc); await loc.click(); await pause(500); };
+  // địa chỉ ví thì dán một lần như người dùng thật, không gõ từng ký tự
+  const paste = async (loc, text) => { await tap(loc); await loc.fill(text); await pause(700); };
   const type = async (loc, text) => { await tap(loc); await loc.fill(""); await loc.pressSequentially(text, { delay: 28 }); await pause(300); };
   const scroll = async (dy, steps = 12) => { for (let i = 0; i < steps; i++) { await page.mouse.wheel(0, dy / steps); await pause(40); } await pause(400); };
   const toast = (title) => page.getByText(title).first().waitFor({ timeout: 30_000 });
@@ -194,7 +196,7 @@ const initScript = ({ RPC, ACC }) => {
     await connectIfNeeded();
     await tap(page.getByRole("link", { name: "Ví Safe", exact: true }).first());
     await cap("Trang Ví Safe: tạo ví mới, xem các ví mình đang là owner, không cần mở ứng dụng khác", 2500);
-    await type(page.getByRole("textbox", { name: "Owner 1", exact: true }), state.seller);
+    await paste(page.getByRole("textbox", { name: "Owner 1", exact: true }), state.seller);
     await cap("Ví 1/1, người bán là owner duy nhất; bấm Tạo ví Safe rồi xác nhận trong ví", 1000);
     await tap(page.getByRole("button", { name: "Tạo ví Safe" }));
     await approve();
@@ -213,7 +215,7 @@ const initScript = ({ RPC, ACC }) => {
     await tap(page.getByRole("link", { name: "Tạo giao dịch với ví này" }));
     await page.getByText("Ví chạy mã Safe chính thức").waitFor();
     await cap("Ngay khi nhập ví, dapp kiểm tra: ví là Safe chính thức, người bán là owner, ví chưa có giao dịch nào đang mở", 4000);
-    await type(page.locator("#buyer"), state.buyer);
+    await paste(page.locator("#buyer"), state.buyer);
     await cap("Giao dịch dành cho một người mua xác định, giá tính bằng ETH, có hạn chót", 1500);
     await type(page.locator("#price"), PRICE);
     await cap("Tài sản chào bán kèm ví: ví cam kết giữ ít nhất 0,5 ETH, hợp đồng kiểm tra lại lúc nạp tiền và lúc bàn giao", 800);
@@ -248,7 +250,7 @@ const initScript = ({ RPC, ACC }) => {
     console.log("5. Người mua kiểm tra ví, nạp tiền");
     await asRole("buyer", "/check");
     await cap("Người mua mở Kiểm tra ví, dán địa chỉ ví Safe định mua", 800);
-    await type(page.locator("#wallet"), safeX);
+    await paste(page.locator("#wallet"), safeX);
     await soft("nút kiểm tra", async () => { await tap(page.getByRole("button", { name: "Kiểm tra", exact: true })); });
     await page.getByText("Owner hiện tại").waitFor();
     await cap("Kết quả đọc thẳng từ hợp đồng: không module lạ, không guard, không cần kết nối ví", 4000);
@@ -301,9 +303,9 @@ const initScript = ({ RPC, ACC }) => {
     await cap("");
     await go("/sell"); await connectIfNeeded();
     await cap("Giao dịch B: người bán bán ví thứ hai, lần này sẽ gian lận sau khi người mua nạp tiền", 1500);
-    await type(page.locator("#wallet"), state.safe);
+    await paste(page.locator("#wallet"), state.safe);
     await page.getByText("Ví chạy mã Safe chính thức").waitFor();
-    await type(page.locator("#buyer"), state.buyer);
+    await paste(page.locator("#buyer"), state.buyer);
     await type(page.locator("#price"), PRICE);
     await tap(page.getByRole("button", { name: "Thêm tài sản" }));
     await type(page.getByLabel("Số lượng tối thiểu (ETH)"), "0.5");
@@ -356,12 +358,12 @@ const initScript = ({ RPC, ACC }) => {
     await page.getByText("#2").first().waitFor();
     await cap("Bật lọc để xem cả giao dịch đã hoàn tất và đã hủy", 3000);
     await tap(page.getByRole("link", { name: "Tra cứu lịch sử", exact: true }).first());
-    await type(page.locator("#addr"), state.seller);
+    await paste(page.locator("#addr"), state.seller);
     await page.keyboard.press("Enter");
     await pause(1500);
     await cap("Tra cứu lịch sử theo địa chỉ: mọi giao dịch người bán đã tham gia và các lần rút tiền", 4500);
     await tap(page.getByRole("link", { name: "Kiểm tra ví", exact: true }).first());
-    await type(page.locator("#wallet"), safeX);
+    await paste(page.locator("#wallet"), safeX);
     await soft("nút kiểm tra", async () => { await tap(page.getByRole("button", { name: "Kiểm tra", exact: true })); });
     await page.getByText("Owner hiện tại").waitFor();
     await cap("Kiểm tra lại ví A sau bàn giao: owner duy nhất là người mua, không còn module nào", 4500);
