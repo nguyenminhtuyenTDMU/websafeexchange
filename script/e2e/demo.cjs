@@ -1,7 +1,7 @@
 // Quay video demo tự động trên node Hardhat local (cùng môi trường với run.cjs, xem đầu file đó).
 // Một cửa sổ duy nhất, đổi vai người bán / người mua bằng ví giả lập; con trỏ di chuyển, gõ từng ký tự,
-// chú thích ở cuối màn hình. Ví giả lập hiện hộp xác nhận (kết nối, giao dịch) giống ví trình duyệt,
-// con trỏ bấm Xác nhận rồi giao dịch mới được gửi tới node; không có khóa riêng thật nào.
+// chú thích ở cuối màn hình. Ví giả lập dừng một nhịp ở mỗi lần kết nối, gửi giao dịch (như lúc người dùng
+// xác nhận trong ví) rồi chuyển tiếp tới node; không có cửa sổ ví và không có khóa riêng thật nào.
 // Khung hình lấy bằng screencast của Chrome (CDP), ghép bằng ffmpeg trên máy: script/e2e/out/demo/demo.mp4
 //   node script/e2e/demo.cjs
 const fs = require("fs");
@@ -22,29 +22,9 @@ const W = 1440, H = 900;
 const PRICE = "0.5";
 const ROLE = { seller: "Người bán", buyer: "Người mua" };
 
-// Tên thao tác hiện trong hộp xác nhận của ví, tra theo 4 byte đầu của dữ liệu giao dịch
-const LABEL = {
-  createTrade: "Tạo giao dịch ký quỹ", deposit: "Nạp tiền vào hợp đồng ký quỹ", finalizeHandover: "Hoàn tất bàn giao",
-  withdraw: "Rút tiền", cancelBySeller: "Hủy giao dịch", cancelByBuyer: "Hủy giao dịch, lấy lại tiền", cancelExpired: "Hủy giao dịch quá hạn",
-  createProxyWithNonce: "Tạo ví Safe", execTransaction: "Thực thi giao dịch của ví Safe", approveHash: "Phê duyệt giao dịch của ví Safe",
-  enableModule: "bật module", disableModule: "gỡ module", setGuard: "đặt guard", setModuleGuard: "đặt module guard",
-  setFallbackHandler: "đổi fallback handler", addOwnerWithThreshold: "thêm owner", removeOwner: "xóa owner",
-};
-const SEL = {};
-const escrowAbi = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "..", "artifacts", "contracts", "CleanHandoverEscrow.sol", "CleanHandoverEscrow.json"), "utf8")).abi;
-new ethers.Interface(escrowAbi).forEachFunction((f) => { if (LABEL[f.name]) SEL[f.selector] = LABEL[f.name]; });
-new ethers.Interface([
-  "function createProxyWithNonce(address,bytes,uint256)",
-  "function execTransaction(address,uint256,bytes,uint8,uint256,uint256,uint256,address,address,bytes)",
-  "function approveHash(bytes32)", "function enableModule(address)", "function disableModule(address,address)",
-  "function setGuard(address)", "function setModuleGuard(address)", "function setFallbackHandler(address)",
-  "function addOwnerWithThreshold(address,uint256)", "function removeOwner(address,address,uint256)",
-]).forEachFunction((f) => { SEL[f.selector] = LABEL[f.name]; });
-const NAMES = { [state.seller.toLowerCase()]: "Tài khoản 1", [state.buyer.toLowerCase()]: "Tài khoản 2" };
-
 // Ví giả lập lấy tài khoản từ localStorage để đổi vai bằng cách tải lại trang.
-// Kèm con trỏ chuột vẽ bằng DOM, dải chú thích và hộp xác nhận của ví, vì video của trình duyệt không ghi con trỏ thật.
-const initScript = ({ RPC, ACC, SEL, NAMES }) => {
+// Kèm con trỏ chuột vẽ bằng DOM và dải chú thích, vì video của trình duyệt không ghi con trỏ thật.
+const initScript = ({ RPC, ACC }) => {
   const acc = () => localStorage.getItem("demo-acc") || ACC;
   const rpc = async (method, params) => {
     const r = await fetch(RPC, { method: "POST", headers: { "content-type": "application/json" },
@@ -53,73 +33,21 @@ const initScript = ({ RPC, ACC, SEL, NAMES }) => {
     if (j.error) { const e = new Error(j.error.message); e.code = j.error.code; e.data = j.error.data; throw e; }
     return j.result;
   };
-  const short = (a) => a ? a.slice(0, 6) + "…" + a.slice(-4) : "";
-  const fmtEth = (wei) => {
-    const v = Number(BigInt(wei || 0)) / 1e18;
-    return (v === 0 ? "0" : v < 0.0001 ? v.toExponential(2) : v.toLocaleString("vi-VN", { maximumFractionDigits: 6 })) + " ETH";
-  };
-  // hộp xác nhận: trả về true khi bấm Xác nhận, false khi bấm Từ chối
-  const ask = (html, okText) => new Promise((resolve) => {
-    const box = document.getElementById("demo-wallet");
-    const a = acc().toLowerCase();
-    box.innerHTML = `
-      <div class="wh"><span class="wl"></span><b>Ví thử nghiệm</b><span class="wn">Hardhat · 31337</span></div>
-      <div class="wa"><span class="av"></span><div><b>${NAMES[a] || "Tài khoản"}</b><small>${short(acc())}</small></div></div>
-      <div class="wb">${html}</div>
-      <div class="wf"><button type="button" class="no">Từ chối</button><button type="button" class="ok">${okText}</button></div>`;
-    box.classList.add("on");
-    const done = async (v) => {
-      if (v) {
-        box.querySelector(".wf").innerHTML = '<div class="ws"><span class="sp"></span>Đang gửi tới mạng…</div>';
-        await new Promise((r) => setTimeout(r, 900));
-      }
-      box.classList.remove("on");
-      resolve(v);
-    };
-    box.querySelector(".ok").onclick = () => done(true);
-    box.querySelector(".no").onclick = () => done(false);
-  });
-  const reject = () => { const e = new Error("Người dùng từ chối trong ví"); e.code = 4001; return e; };
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   window.ethereum = {
     isMetaMask: true,
     on() {}, removeListener() {},
     async request({ method, params }) {
       if (method === "eth_accounts") return localStorage.getItem("demo-ok:" + acc()) ? [acc()] : [];
       if (method === "eth_requestAccounts") {
-        if (!localStorage.getItem("demo-ok:" + acc())) {
-          const ok = await ask(`<p class="wt">Kết nối với trang</p><p class="wd">${location.host}</p>
-            <p class="wi">Trang sẽ xem được địa chỉ tài khoản và đề nghị giao dịch. Mọi giao dịch vẫn phải được bạn xác nhận trong ví.</p>`, "Kết nối");
-          if (!ok) throw reject();
-          localStorage.setItem("demo-ok:" + acc(), "1");
-        }
+        if (!localStorage.getItem("demo-ok:" + acc())) { await wait(1500); localStorage.setItem("demo-ok:" + acc(), "1"); }
         return [acc()];
       }
       if (method === "eth_chainId") return "0x7a69";
       if (method === "net_version") return "31337";
       if (method === "wallet_switchEthereumChain" || method === "wallet_addEthereumChain") return null;
       if (method === "wallet_requestPermissions" || method === "wallet_getPermissions") return [{ parentCapability: "eth_accounts" }];
-      if (method === "eth_sendTransaction") {
-        const tx = params[0];
-        const data = tx.data || tx.input || "0x";
-        let title = SEL[data.slice(0, 10)] || (data === "0x" ? "Chuyển ETH" : "Gọi hợp đồng");
-        // execTransaction của Safe: đọc thêm lệnh bên trong (to, data) để hiện tên thao tác thật
-        if (data.slice(0, 10) === "0x6a761202") {
-          const h = data.slice(10), word = (i) => h.slice(64 * i, 64 * i + 64);
-          const off = parseInt(word(2), 16) * 2, len = parseInt(h.slice(off, off + 64), 16);
-          if (len >= 4) { const inner = SEL["0x" + h.slice(off + 64, off + 72)]; if (inner) title += ": " + inner; }
-        }
-        let fee = "đang ước tính…";
-        try {
-          const [gas, price] = await Promise.all([rpc("eth_estimateGas", [tx]), rpc("eth_gasPrice", [])]);
-          fee = fmtEth(BigInt(gas) * BigInt(price)) + ` (${Number(BigInt(gas)).toLocaleString("vi-VN")} gas)`;
-        } catch { fee = "không ước tính được"; }
-        const ok = await ask(`<p class="wt">${title}</p>
-          <div class="wr"><span>Tới</span><code>${short(tx.to)}</code></div>
-          <div class="wr"><span>Số tiền</span><b>${fmtEth(tx.value)}</b></div>
-          <div class="wr"><span>Phí mạng ước tính</span><span>${fee}</span></div>
-          <div class="wr"><span>Dữ liệu</span><code>${data.slice(0, 10)}… (${(data.length - 2) / 2} byte)</code></div>`, "Xác nhận");
-        if (!ok) throw reject();
-      }
+      if (method === "eth_sendTransaction") await wait(1600); // nhịp người dùng xác nhận trong ví
       return rpc(method, params);
     },
   };
@@ -135,43 +63,14 @@ const initScript = ({ RPC, ACC, SEL, NAMES }) => {
       #demo-cap{position:fixed;z-index:2147483645;left:50%;bottom:22px;transform:translateX(-50%);max-width:1100px;
         background:rgba(21,56,44,.92);color:#fff;font:500 20px/1.4 Arial,sans-serif;padding:12px 22px;border-radius:12px;
         box-shadow:0 6px 24px rgba(0,0,0,.25);pointer-events:none;display:none}
-      #demo-cap b{color:#C9DDD1;font-weight:700;margin-right:10px}
-      #demo-wallet{position:fixed;z-index:2147483644;top:64px;right:24px;width:380px;background:#fff;color:#17201b;border-radius:16px;
-        box-shadow:0 18px 50px rgba(0,0,0,.28);border:1px solid #dfe5e1;font:14px/1.45 Arial,sans-serif;overflow:hidden;
-        opacity:0;transform:translateY(-12px);pointer-events:none;transition:opacity .25s,transform .25s}
-      #demo-wallet.on{opacity:1;transform:none;pointer-events:auto}
-      #demo-wallet .wh{display:flex;align-items:center;gap:8px;padding:12px 16px;background:#f3f6f4;border-bottom:1px solid #e4e9e6}
-      #demo-wallet .wl{width:22px;height:22px;border-radius:6px;background:linear-gradient(135deg,#2c6e50,#1b4636)}
-      #demo-wallet .wn{margin-left:auto;font-size:12px;background:#e3efe8;color:#22583f;border-radius:99px;padding:2px 9px}
-      #demo-wallet .wa{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid #eef1ef}
-      #demo-wallet .wa small{display:block;color:#66736b;font-family:monospace}
-      #demo-wallet .av{width:30px;height:30px;border-radius:50%;background:conic-gradient(#3b8f68,#c9a640,#3a6fb0,#3b8f68)}
-      #demo-wallet .wb{padding:14px 16px}
-      #demo-wallet .wt{font-size:18px;font-weight:700;margin:0 0 10px}
-      #demo-wallet .wd{margin:0 0 8px;color:#22583f;font-weight:600}
-      #demo-wallet .wi{margin:0;color:#4d5a52}
-      #demo-wallet .wr{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid #f0f2f1}
-      #demo-wallet .wr span:first-child{color:#66736b}
-      #demo-wallet .wf{display:flex;gap:10px;padding:12px 16px 16px}
-      #demo-wallet .wf button{flex:1;border-radius:99px;padding:10px 0;font:600 14px Arial,sans-serif;cursor:pointer;border:1px solid #2c6e50}
-      #demo-wallet .no{background:#fff;color:#2c6e50}
-      #demo-wallet .ok{background:#2c6e50;color:#fff}
-      #demo-wallet .ws{flex:1;display:flex;align-items:center;justify-content:center;gap:10px;color:#22583f;font-weight:600;padding:10px 0}
-      #demo-wallet .sp{width:16px;height:16px;border-radius:50%;border:3px solid #cfe1d6;border-top-color:#2c6e50;animation:demo-spin .8s linear infinite}
-      #demo-note{position:fixed;z-index:2147483644;top:64px;right:24px;background:#17201b;color:#fff;border-radius:12px;padding:12px 16px;
-        font:600 15px Arial,sans-serif;box-shadow:0 12px 30px rgba(0,0,0,.25);opacity:0;transition:opacity .3s;pointer-events:none}
-      #demo-note.on{opacity:1}
-      @keyframes demo-spin{to{transform:rotate(360deg)}}`;
+      #demo-cap b{color:#C9DDD1;font-weight:700;margin-right:10px}`;
     document.head.appendChild(style);
     const c = document.createElement("div");
     c.id = "demo-cursor";
     c.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24"><path d="M3 2l7 19 2.6-7.4L20 11z" fill="#111" stroke="#fff" stroke-width="1.5"/></svg>';
     const ring = document.createElement("div"); ring.id = "demo-ring";
     const cap = document.createElement("div"); cap.id = "demo-cap";
-    const wallet = document.createElement("div"); wallet.id = "demo-wallet";
-    const note = document.createElement("div"); note.id = "demo-note";
-    document.body.append(wallet, note, ring, c, cap);
-    window.__note = (text) => { note.textContent = text; note.classList.add("on"); setTimeout(() => note.classList.remove("on"), 2600); };
+    document.body.append(ring, c, cap);
     const pos = JSON.parse(sessionStorage.getItem("demo-pos") || "[720,450]");
     c.style.left = pos[0] + "px"; c.style.top = pos[1] + "px";
     addEventListener("mousemove", (e) => {
@@ -198,7 +97,7 @@ const initScript = ({ RPC, ACC, SEL, NAMES }) => {
 (async () => {
   const browser = await chromium.launch({ executablePath: CHROME, headless: true });
   const ctx = await browser.newContext({ viewport: { width: W, height: H } });
-  await ctx.addInitScript(initScript, { RPC, ACC: state.seller, SEL, NAMES });
+  await ctx.addInitScript(initScript, { RPC, ACC: state.seller });
   await ctx.grantPermissions(["clipboard-read", "clipboard-write"], { origin: new URL(APP).origin });
   const page = await ctx.newPage();
   const FR = path.join(OUT, "frames");
@@ -235,21 +134,13 @@ const initScript = ({ RPC, ACC, SEL, NAMES }) => {
   const go = async (hash) => { await page.goto(`${APP}/?noguide#${hash}`); await page.waitForLoadState("domcontentloaded"); await page.waitForTimeout(1200); };
   // thao tác phụ: nếu giao diện khác dự kiến thì bỏ qua, không làm hỏng cả video
   const soft = async (name, fn) => { page.setDefaultTimeout(4000); try { await fn(); } catch (e) { console.log(`  (bỏ qua: ${name}: ${e.message.split("\n")[0]})`); } finally { page.setDefaultTimeout(30_000); } };
-  // ví giả lập hiện hộp xác nhận: dừng đọc một chút rồi bấm nút
-  const approve = async (hold = 2200) => {
-    const ok = page.locator("#demo-wallet.on .ok");
-    await ok.waitFor({ timeout: 20_000 });
-    await pause(hold);
-    await tap(ok);
-    await page.locator("#demo-wallet.on").waitFor({ state: "detached", timeout: 1 }).catch(() => {});
-    await pause(900);
-  };
+  // nhịp ký ví nằm trong ví giả lập; ở đây chỉ chờ giao diện cập nhật
+  const approve = async () => { await pause(600); };
   const connectIfNeeded = async () => {
     const btn = page.getByRole("button", { name: "Kết nối ví", exact: true }).first();
     await page.waitForTimeout(800);
     if (await btn.isVisible().catch(() => false)) {
       await tap(btn);
-      if (await page.locator("#demo-wallet.on .ok").waitFor({ timeout: 4000 }).then(() => true, () => false)) await approve(2500);
     }
     await page.getByRole("button", { name: /0x[0-9a-fA-F]{4}…/ }).waitFor();
   };
@@ -260,7 +151,6 @@ const initScript = ({ RPC, ACC, SEL, NAMES }) => {
     await go(hash);
     await page.reload();
     await page.waitForTimeout(800);
-    await page.evaluate((t) => window.__note && window.__note(t), `Ví: đã chuyển sang ${r === "seller" ? "Tài khoản 1 (người bán)" : "Tài khoản 2 (người mua)"}`);
     await connectIfNeeded();
   };
 
@@ -300,7 +190,7 @@ const initScript = ({ RPC, ACC, SEL, NAMES }) => {
 
     console.log("2. Kết nối ví, tạo ví Safe");
     role = "seller";
-    await cap("Người bán kết nối ví: ví hỏi xác nhận trước khi cho trang xem địa chỉ", 600);
+    await cap("Người bán kết nối ví", 600);
     await connectIfNeeded();
     await tap(page.getByRole("link", { name: "Ví Safe", exact: true }).first());
     await cap("Trang Ví Safe: tạo ví mới, xem các ví mình đang là owner, không cần mở ứng dụng khác", 2500);
@@ -379,8 +269,7 @@ const initScript = ({ RPC, ACC, SEL, NAMES }) => {
     await cap("Hộp xem lại: số tiền, owner sau bàn giao, tài sản kỳ vọng, hạn chót; phải tích xác nhận mới nạp được", 3500);
     await tap(dep.getByRole("checkbox"));
     await tap(dep.getByRole("button", { name: `Nạp ${PRICE} ETH` }));
-    await cap("Ví hiện số tiền 0,5 ETH sẽ chuyển vào hợp đồng ký quỹ", 300);
-    await approve(2800);
+    await approve();
     await toast(`Đã nạp ${PRICE} ETH`);
     await page.getByText("Ví đã khóa để bảo vệ tiền của bạn").waitFor({ timeout: 30_000 });
     await cap("Hợp đồng ghi lại nonce của ví: từ giờ người bán động vào ví là bàn giao bị khóa", 4500);
@@ -419,11 +308,11 @@ const initScript = ({ RPC, ACC, SEL, NAMES }) => {
     await tap(page.getByRole("button", { name: "Thêm tài sản" }));
     await type(page.getByLabel("Số lượng tối thiểu (ETH)"), "0.5");
     await tap(page.getByRole("button", { name: "Tạo giao dịch", exact: true }));
-    await approve(1200);
+    await approve();
     await page.waitForURL(/#\/trade\/\d+/, { timeout: 30_000 });
     const tradeB = page.url().split("#")[1];
     await tap(page.getByRole("button", { name: "Bật hợp đồng ký quỹ làm module" }));
-    await approve(1200);
+    await approve();
     await toast("Ví đã thực hiện");
     await page.getByText("Ví sẵn sàng").waitFor({ timeout: 30_000 });
 
@@ -433,7 +322,7 @@ const initScript = ({ RPC, ACC, SEL, NAMES }) => {
     const dep2 = page.getByRole("alertdialog");
     await tap(dep2.getByRole("checkbox"));
     await tap(dep2.getByRole("button", { name: `Nạp ${PRICE} ETH` }));
-    await approve(1200);
+    await approve();
     await toast(`Đã nạp ${PRICE} ETH`);
     await page.getByText("Ví đã khóa để bảo vệ tiền của bạn").waitFor({ timeout: 30_000 });
 
@@ -451,11 +340,11 @@ const initScript = ({ RPC, ACC, SEL, NAMES }) => {
     await tap(page.getByRole("button", { name: `Lấy lại ${PRICE} ETH` }));
     const back = page.getByRole("alertdialog");
     await tap(back.getByRole("button", { name: `Lấy lại ${PRICE} ETH` }));
-    await approve(1500);
+    await approve();
     await toast("Đã hủy giao dịch, tiền được ghi có lại cho người mua");
     await cap("Người mua hủy giao dịch và rút lại toàn bộ tiền", 800);
     await tap(page.getByRole("button", { name: `Rút ${PRICE} ETH` }));
-    await approve(1200);
+    await approve();
     await toast("Đã rút tiền về ví");
     await pause(1500);
 
