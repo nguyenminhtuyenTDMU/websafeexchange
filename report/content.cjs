@@ -493,7 +493,7 @@ const placeholders = [
 
   { h2: '4.2 Trợ lý hướng dẫn bàn giao' },
   { p: 'Đề cương mô tả trợ lý hướng dẫn bàn giao: "đọc trạng thái ví qua hàm view của hợp đồng, chỉ ra từng điều kiện chưa đạt và hướng dẫn người bán các bước cần thực hiện. Trợ lý chỉ chẩn đoán và hướng dẫn, không tự dựng hay tự gửi giao dịch thay người bán." Dapp giữ đúng ranh giới này: trợ lý chỉ chẩn đoán; phần chuẩn bị ví bên dưới báo cáo soạn sẵn giao dịch của ví, nhưng chỉ owner tự ký mới gửi được.' },
-  { p: 'Trợ lý được cài đặt như một hàm thuần chuyển mặt nạ bit của hợp đồng thành danh sách điều kiện. Tùy trạng thái giao dịch, dapp hiển thị một trong ba báo cáo: trước khi nạp tiền (dựa trên `getReadiness`), trước khi hoàn tất (dựa trên `getHandoverStatus` và nonce của ví) và sau khi hoàn tất (kiểm tra lại toàn bộ điều kiện bàn giao sạch). Mỗi điều kiện gồm nhãn, mã kịch bản tấn công tương ứng trong [[threats]], kết quả và hướng dẫn khắc phục khi chưa đạt. [[guide]] trình bày các điều kiện của báo cáo trước khi nạp tiền, là báo cáo người bán cần xử lý.' },
+  { p: 'Trợ lý ở đây là chức năng hướng dẫn theo quy tắc cố định, không dùng mô hình học máy: nó được cài đặt như một hàm thuần chuyển mặt nạ bit của hợp đồng thành danh sách điều kiện, nên cùng một trạng thái ví luôn cho cùng một hướng dẫn. Tùy trạng thái giao dịch, dapp hiển thị một trong ba báo cáo: trước khi nạp tiền (dựa trên `getReadiness`), trước khi hoàn tất (dựa trên `getHandoverStatus` và nonce của ví) và sau khi hoàn tất (kiểm tra lại toàn bộ điều kiện bàn giao sạch). Mỗi điều kiện gồm nhãn, mã kịch bản tấn công tương ứng trong [[threats]], kết quả và hướng dẫn khắc phục khi chưa đạt. [[guide]] trình bày các điều kiện của báo cáo trước khi nạp tiền, là báo cáo người bán cần xử lý.' },
   { key: 'guide', table: 'Điều kiện và hướng dẫn của trợ lý trước khi nạp tiền', widths: [4.6, 1.5, 9.4],
     cols: ['Điều kiện', 'Kịch bản', 'Hướng dẫn khi chưa đạt'],
     rows: [
@@ -584,7 +584,7 @@ const placeholders = [
     'Kiểm thử fuzz dựa trên thuộc tính: sinh ngẫu nhiên hàng nghìn kịch bản và kiểm tra bốn bất biến sau mỗi kịch bản;',
     'Phân tích tĩnh và thực thi ký hiệu: Slither trên mã nguồn và Mythril trên bytecode;',
     'Kiểm thử đầu-cuối qua giao diện: điều khiển trình duyệt thực hiện trọn một giao dịch qua dapp;',
-    'Thực nghiệm trên Sepolia: chạy một giao dịch thật trên mạng thử nghiệm công khai.',
+    'Thực nghiệm trên Sepolia: chạy hai giao dịch thật qua dapp trên mạng thử nghiệm công khai, với ví Safe 1.3.0 (phiên bản chưa có trong hai lớp kiểm thử đầu).',
   ] },
   { p: 'Hai lớp kiểm thử đầu chạy trên mạng Hardhat cục bộ [16] với bytecode chính thức của Safe lấy từ gói phát hành của Safe [4], không dùng ví giả lập. Mỗi lần chạy dùng một trong hai bộ: Safe 1.4.1 (gói `@safe-global/safe-contracts`) hoặc SafeL2 1.5.0 (gói `@safe-global/safe-smart-account`), là bản mà giao diện Safe{Wallet} đang tạo trên Sepolia. Mã nguồn hợp đồng biên dịch bằng solc 0.8.24, EVM Cancun, bật tối ưu 200 lần chạy, đúng cấu hình đã dùng để triển khai.' },
 
