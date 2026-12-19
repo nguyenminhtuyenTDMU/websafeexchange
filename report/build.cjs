@@ -5,7 +5,7 @@ const path = require('path');
 const {
   Document, Packer, Paragraph, TextRun, HeadingLevel, AlignmentType, LineRuleType,
   Table, TableRow, TableCell, WidthType, ShadingType, BorderStyle, ImageRun,
-  Footer, PageNumber, NumberFormat, TableOfContents, LevelFormat, PageBreak,
+  Footer, PageNumber, NumberFormat, TableOfContents, LevelFormat, PageBreak, PageOrientation,
 } = require('docx');
 const C = require('./content.cjs');
 
@@ -203,13 +203,19 @@ const coverBorders = { pageBorders: { display: 'allPages', offsetFrom: 'text' },
 const footer = new Footer({ children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ children: [PageNumber.CURRENT], font: FONT, size: 26 })] })] });
 // Bản nộp: HOSO=<thư mục ảnh .jpg> chèn quyết định giao đề tài, phiếu tiến độ sau bìa phụ (có thông tin cá nhân, không đưa vào repo)
 const hoSoFiles = process.env.HOSO ? fs.readdirSync(process.env.HOSO).filter((f) => /\.jpg$/i.test(f)).sort() : [];
-const hoSo = hoSoFiles.map((f, i) => {
-  const data = fs.readFileSync(path.join(process.env.HOSO, f));
-  const s = jpgSize(data), k = Math.min(585 / s.w, 850 / s.h);
-  return new Paragraph({ alignment: AlignmentType.CENTER, pageBreakBefore: i > 0, spacing: { before: 0, after: 0 }, children: [
-    new ImageRun({ type: 'jpg', data, transformation: { width: Math.round(s.w * k), height: Math.round(s.h * k) } })] });
-});
 const page = { size: { width: 11906, height: 16838 }, margin: { left: CM(3.5), right: CM(2), top: CM(2), bottom: CM(2) } };
+
+// mỗi ảnh một trang; ảnh ngang thì trang xoay ngang
+const hoSo = hoSoFiles.map((f) => {
+  const data = fs.readFileSync(path.join(process.env.HOSO, f));
+  const s = jpgSize(data), ngang = s.w > s.h;
+  const k = ngang ? Math.min(900 / s.w, 600 / s.h) : Math.min(585 / s.w, 850 / s.h);
+  const size = ngang ? { ...page.size, orientation: PageOrientation.LANDSCAPE } : page.size;
+  const margin = ngang ? { left: CM(2), right: CM(2), top: CM(3), bottom: CM(2) } : page.margin;
+  return { properties: { page: { size, margin, pageNumbers: { formatType: NumberFormat.LOWER_ROMAN } } }, footers: { default: footer },
+    children: [new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 0, after: 0 }, children: [
+      new ImageRun({ type: 'jpg', data, transformation: { width: Math.round(s.w * k), height: Math.round(s.h * k) } })] })] };
+});
 
 const hd = (extra) => ({ run: { font: FONT, size: SIZE, color: '000000', ...extra.run }, paragraph: { spacing: { before: 120, after: 120, line: 400, lineRule: LineRuleType.AT_LEAST }, keepNext: true, keepLines: true, ...extra.paragraph } });
 const doc = new Document({
@@ -235,7 +241,7 @@ const doc = new Document({
     { properties: { page: { ...page, borders: coverBorders } }, children: cover },
     // bìa phụ: không có khung viền; bắt đầu đánh số La Mã nhưng không in số
     { properties: { page: { ...page, pageNumbers: { start: 1, formatType: NumberFormat.LOWER_ROMAN } } }, children: coverPage() },
-    ...(hoSo.length ? [{ properties: { page: { ...page, pageNumbers: { formatType: NumberFormat.LOWER_ROMAN } } }, footers: { default: footer }, children: hoSo }] : []),
+    ...hoSo,
     { properties: { page: { ...page, pageNumbers: { formatType: NumberFormat.LOWER_ROMAN } } }, footers: { default: footer }, children: front },
     { properties: { page: { ...page, pageNumbers: { start: 1, formatType: NumberFormat.DECIMAL } } }, footers: { default: footer }, children: body },
   ],
