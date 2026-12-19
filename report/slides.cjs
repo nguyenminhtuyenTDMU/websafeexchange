@@ -8,6 +8,7 @@ const APPLY_THEME = process.env.APPLY_THEME_JS; // tùy chọn: ghi bảng màu 
 const OUT = path.join(__dirname, 'BaoVe_NguyenMinhTuyen.pptx');
 const DIAG = path.join(__dirname, '..', 'docs', 'diagrams');
 const IMG = path.join(__dirname, 'img');
+const NEN = path.join(__dirname, 'assets', 'nen-slide.jpg'); // nền sáng cho trang bìa, demo, cảm ơn
 
 const THEME = {
   name: 'CleanHandover',
@@ -33,8 +34,8 @@ const W = 10, H = 5.625, M = 0.5;
 
 // ── Layouts ──
 pres.defineSlideMaster({
-  title: 'DARK',
-  background: { color: HEX.dk2 },
+  title: 'COVER',
+  background: { path: NEN },
   objects: [],
 });
 pres.defineSlideMaster({
@@ -74,15 +75,15 @@ const tag = (s, text, x, y, fill, color = C.background1, w = 0.55) =>
 // ── 1. Trang bìa ──
 pres.addSection({ title: 'Mở đầu' });
 {
-  const s = pres.addSlide({ masterName: 'DARK', sectionTitle: 'Mở đầu' });
-  s.addText('TRƯỜNG ĐẠI HỌC THỦ DẦU MỘT · VIỆN CÔNG NGHỆ SỐ', { x: M, y: 0.45, w: 9, h: 0.3, fontSize: 11, color: C.accent5, bold: true, charSpacing: 1, margin: 0, isTextBox: true });
-  s.addText('BÁO CÁO TỐT NGHIỆP', { x: M, y: 1.15, w: 9, h: 0.3, fontSize: 13, color: C.accent5, margin: 0, isTextBox: true });
-  s.addText('Xây dựng hệ thống chuyển giao quyền kiểm soát ví đa chữ ký CleanHandover', { x: M, y: 1.5, w: 8.6, h: 1.5, fontSize: 32, bold: true, color: C.background1, valign: 'top', margin: 0, isTextBox: true });
+  const s = pres.addSlide({ masterName: 'COVER', sectionTitle: 'Mở đầu' });
+  s.addText('TRƯỜNG ĐẠI HỌC THỦ DẦU MỘT · VIỆN CÔNG NGHỆ SỐ', { x: M, y: 0.45, w: 9, h: 0.3, fontSize: 11, color: C.accent4, bold: true, charSpacing: 1, margin: 0, isTextBox: true });
+  s.addText('BÁO CÁO TỐT NGHIỆP', { x: M, y: 1.15, w: 9, h: 0.3, fontSize: 13, color: C.accent4, margin: 0, isTextBox: true });
+  s.addText('Xây dựng hệ thống chuyển giao quyền kiểm soát ví đa chữ ký CleanHandover', { x: M, y: 1.5, w: 8.6, h: 1.5, fontSize: 32, bold: true, color: C.text2, valign: 'top', margin: 0, isTextBox: true });
   s.addText([
-    { text: 'Sinh viên: ', options: { color: C.accent5 } }, { text: 'Nguyễn Minh Tuyền · 2124801040049 · D21HTTT01', options: { breakLine: true } },
-    { text: 'Giảng viên hướng dẫn: ', options: { color: C.accent5 } }, { text: 'ThS. Hồ Đắc Hưng' },
-  ], { x: M, y: 3.7, w: 9, h: 0.75, fontSize: 15, color: C.background1, margin: 0, paraSpaceAfter: 4, isTextBox: true });
-  s.addText('Bình Dương, 2026', { x: M, y: 4.85, w: 4, h: 0.3, fontSize: 11, color: C.accent5, margin: 0, isTextBox: true });
+    { text: 'Sinh viên: ', options: { color: C.accent4 } }, { text: 'Nguyễn Minh Tuyền · 2124801040049 · D21HTTT01', options: { breakLine: true } },
+    { text: 'Giảng viên hướng dẫn: ', options: { color: C.accent4 } }, { text: 'ThS. Hồ Đắc Hưng' },
+  ], { x: M, y: 3.7, w: 9, h: 0.75, fontSize: 15, color: C.text2, margin: 0, paraSpaceAfter: 4, isTextBox: true });
+  s.addText('Thành phố Hồ Chí Minh, 2026', { x: M, y: 4.85, w: 4, h: 0.3, fontSize: 11, color: C.accent4, margin: 0, isTextBox: true });
   s.addNotes('Kính chào hội đồng. Em là Nguyễn Minh Tuyền, lớp D21HTTT01. Đề tài của em là xây dựng hệ thống CleanHandover: chuyển giao quyền kiểm soát một ví đa chữ ký Safe giữa người bán và người mua mà không cần bên trung gian.');
 }
 
@@ -407,18 +408,18 @@ pres.addSection({ title: 'Kết quả' });
 
 // ── 11. Demo ──
 {
-  const s = pres.addSlide({ masterName: 'DARK', sectionTitle: 'Kết quả' });
+  const s = pres.addSlide({ masterName: 'COVER', sectionTitle: 'Kết quả' });
   n++;
-  s.addText('DEMO', { x: M, y: 0.6, w: 9, h: 0.4, fontSize: 14, bold: true, color: C.accent5, charSpacing: 2, margin: 0, isTextBox: true });
-  s.addText('nguyenminhtuyentdmu.github.io/websafeexchange', { x: M, y: 1.1, w: 9, h: 0.7, fontSize: 24, bold: true, color: C.background1, margin: 0, isTextBox: true, hyperlink: { url: 'https://nguyenminhtuyentdmu.github.io/websafeexchange/' } });
+  s.addText('DEMO', { x: M, y: 0.6, w: 9, h: 0.4, fontSize: 14, bold: true, color: C.accent4, charSpacing: 2, margin: 0, isTextBox: true });
+  s.addText('nguyenminhtuyentdmu.github.io/websafeexchange', { x: M, y: 1.1, w: 9, h: 0.7, fontSize: 24, bold: true, color: C.text2, margin: 0, isTextBox: true, hyperlink: { url: 'https://nguyenminhtuyentdmu.github.io/websafeexchange/' } });
   const demo = ['Tạo ví Safe, tạo giao dịch, chuẩn bị ví ngay trong dapp', 'Người mua kiểm tra ví rồi nạp tiền: ví bị khóa', 'Hoàn tất: ví sạch, người mua là owner duy nhất', 'Người bán động vào ví sau khi nạp: bàn giao bị chặn, hoàn tiền'];
   demo.forEach((d, i) => {
     const y = 2.2 + i * 0.6;
     s.addText(String(i + 1), { shape: pres.shapes.OVAL, x: M, y, w: 0.42, h: 0.42, fill: { color: C.accent1 }, color: C.background1, fontSize: 14, bold: true, align: 'center', valign: 'middle', margin: 0, isTextBox: true });
-    s.addText(d, { x: M + 0.6, y, w: 8, h: 0.42, fontSize: 16, color: C.background1, valign: 'middle', margin: 0, isTextBox: true });
+    s.addText(d, { x: M + 0.6, y, w: 8, h: 0.42, fontSize: 16, color: C.text2, valign: 'middle', margin: 0, isTextBox: true });
   });
-  s.addText('Mã nguồn: github.com/nguyenminhtuyenTDMU/websafeexchange', { x: M, y: 4.85, w: 9, h: 0.3, fontSize: 12, color: C.accent5, margin: 0, isTextBox: true });
-  s.addNotes('Chiếu video demo ngắn (2 phút 40 giây); bản đầy đủ gần 5 phút đã nộp kèm hồ sơ. Nếu video lỗi, dùng ảnh chụp trong báo cáo chương 4. Không demo trực tiếp vì mạng Sepolia có thể chậm.');
+  s.addText('Mã nguồn: github.com/nguyenminhtuyenTDMU/websafeexchange', { x: M, y: 4.85, w: 9, h: 0.3, fontSize: 12, color: C.accent4, margin: 0, isTextBox: true });
+  s.addNotes('Chiếu video demo ngắn (2 phút 47 giây, có lồng tiếng); bản đầy đủ gần 5 phút đã nộp kèm hồ sơ. Nếu video lỗi, dùng ảnh chụp trong báo cáo chương 4. Không demo trực tiếp vì mạng Sepolia có thể chậm.');
 }
 
 // ── 12. Kết luận ──
@@ -442,14 +443,14 @@ pres.addSection({ title: 'Kết luận' });
 
 // ── 13. Cảm ơn ──
 {
-  const s = pres.addSlide({ masterName: 'DARK', sectionTitle: 'Kết luận' });
+  const s = pres.addSlide({ masterName: 'COVER', sectionTitle: 'Kết luận' });
   n++;
-  s.addText('Em xin cảm ơn quý thầy cô đã lắng nghe', { x: M, y: 1.6, w: 9, h: 0.9, fontSize: 32, bold: true, color: C.background1, margin: 0, isTextBox: true });
-  s.addText('Kính mong nhận được câu hỏi và góp ý của hội đồng', { x: M, y: 2.5, w: 9, h: 0.5, fontSize: 18, color: C.accent5, margin: 0, isTextBox: true });
+  s.addText('Em xin cảm ơn quý thầy cô đã lắng nghe', { x: M, y: 1.6, w: 9, h: 0.9, fontSize: 32, bold: true, color: C.text2, margin: 0, isTextBox: true });
+  s.addText('Kính mong nhận được câu hỏi và góp ý của hội đồng', { x: M, y: 2.5, w: 9, h: 0.5, fontSize: 18, color: C.accent4, margin: 0, isTextBox: true });
   s.addText([
     { text: 'Dapp: nguyenminhtuyentdmu.github.io/websafeexchange', options: { breakLine: true } },
     { text: 'Mã nguồn: github.com/nguyenminhtuyenTDMU/websafeexchange' },
-  ], { x: M, y: 4.3, w: 9, h: 0.7, fontSize: 12, color: C.accent5, margin: 0, paraSpaceAfter: 4, isTextBox: true });
+  ], { x: M, y: 4.3, w: 9, h: 0.7, fontSize: 12, color: C.accent4, margin: 0, paraSpaceAfter: 4, isTextBox: true });
 }
 
 (async () => {

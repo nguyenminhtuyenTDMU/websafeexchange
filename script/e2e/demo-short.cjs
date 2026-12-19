@@ -1,13 +1,14 @@
 // Quay video demo tự động trên node Hardhat local (cùng môi trường với run.cjs, xem đầu file đó).
 // Một cửa sổ duy nhất, đổi vai người bán / người mua bằng ví giả lập; con trỏ di chuyển, gõ từng ký tự,
-// chú thích ở cuối màn hình. Khung hình lấy bằng screencast của Chrome (CDP), ghép bằng ffmpeg trên máy:
-// script/e2e/out/demo-short/demo.mp4. Bản ngắn (khoảng 2 phút 40 giây) để chiếu khi bảo vệ; bản đầy đủ là demo.cjs.
+// lời dẫn lồng tiếng (voice.cjs) hoặc chú thích ở cuối màn hình (CAPTION=1). Khung hình lấy bằng screencast của Chrome (CDP), ghép bằng ffmpeg trên máy:
+// script/e2e/out/demo-short/demo.mp4. Bản ngắn (khoảng 2 phút 47 giây) để chiếu khi bảo vệ; bản đầy đủ là demo.cjs.
 //   node script/e2e/demo-short.cjs
 const fs = require("fs");
 const path = require("path");
 const { execFileSync } = require("child_process");
 const { chromium } = require("playwright-core");
 const { ethers } = require("ethers");
+const { createVoice } = require("./voice.cjs");
 
 const APP = process.env.E2E_APP || "http://localhost:5175";
 const RPC = "http://127.0.0.1:8545";
@@ -16,6 +17,8 @@ const OUT = path.join(__dirname, "out", "demo-short");
 const state = JSON.parse(fs.readFileSync(path.join(__dirname, "state.json"), "utf8"));
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
+// mặc định lồng tiếng; CAPTION=1 để dùng dải chú thích, không có tiếng
+const voice = process.env.CAPTION ? null : createVoice(__filename, OUT);
 
 const W = 1440, H = 900;
 const PRICE = "0.5";
@@ -107,6 +110,7 @@ const initScript = ({ RPC, ACC }) => {
 
   const pause = (ms) => page.waitForTimeout(ms);
   const cap = async (text, hold = 0) => {
+    if (voice) return voice.say(text, hold);
     await page.evaluate(([r, t]) => window.__cap && window.__cap(r, t), [text && role ? ROLE[role] : "", text]);
     if (hold) await pause(hold);
   };
@@ -159,7 +163,7 @@ const initScript = ({ RPC, ACC }) => {
     const safeX = page.url().split("/safe/")[1];
     await (await sellerSigner.sendTransaction({ to: safeX, value: ethers.parseEther("1") })).wait();
     await page.reload(); await connectIfNeeded();
-    await cap("Ví mới chạy mã Safe 1.5.0 chính thức; người bán nạp vào 1 ETH để chào bán kèm ví", 2500);
+    await cap("Ví mới chạy mã Safe chính thức, phiên bản 1.5.0; người bán nạp vào 1 ETH để chào bán kèm ví", 2500);
     await scroll(350); await pause(1500); await scroll(-350);
 
     console.log("3. Tạo giao dịch");
@@ -225,6 +229,7 @@ const initScript = ({ RPC, ACC }) => {
     await cap("Giao dịch B: người bán bán ví thứ hai, lần này sẽ gian lận sau khi người mua nạp tiền", 1200);
     await paste(page.locator("#wallet"), state.safe);
     await page.getByText("Ví chạy mã Safe chính thức").waitFor();
+    await cap("Các bước giống giao dịch trước: nhập người mua, giá, tài sản, tạo giao dịch rồi bật module", 300);
     await paste(page.locator("#buyer"), state.buyer);
     await type(page.locator("#price"), PRICE);
     await tap(page.getByRole("button", { name: "Thêm tài sản" }));
@@ -279,6 +284,7 @@ const initScript = ({ RPC, ACC }) => {
     await page.screenshot({ path: path.join(OUT, "loi.png") }).catch(() => {});
     process.exitCode = 1;
   } finally {
+    if (voice) await voice.idle();
     await cdp.send("Page.stopScreencast").catch(() => {});
     const end = Date.now() / 1000;
     await ctx.close();
@@ -295,6 +301,11 @@ const initScript = ({ RPC, ACC }) => {
     execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", listFile,
       "-vf", `fps=30,scale=${W}:${H}:force_original_aspect_ratio=decrease,pad=${W}:${H}:(ow-iw)/2:(oh-ih)/2,format=yuv420p`,
       "-c:v", "libx264", "-crf", "20", "-movflags", "+faststart", mp4]);
+    if (voice && frames.length) {
+      const silent = path.join(OUT, "khong-tieng.mp4");
+      fs.renameSync(mp4, silent);
+      voice.mux(silent, mp4, frames[0].t);
+    }
     fs.rmSync(FR, { recursive: true, force: true });
     fs.rmSync(listFile, { force: true });
     console.log(`Video: ${mp4} (${frames.length} khung)`);

@@ -239,8 +239,8 @@ const doc = new Document({
     style: { paragraph: { indent: { left: CM(1.2), hanging: CM(0.6) } } } }] }] },
   sections: [
     { properties: { page: { ...page, borders: coverBorders } }, children: cover },
-    // bìa phụ: không có khung viền; bắt đầu đánh số La Mã nhưng không in số
-    { properties: { page: { ...page, pageNumbers: { start: 1, formatType: NumberFormat.LOWER_ROMAN } } }, children: coverPage() },
+    // bìa phụ: có khung như bài mẫu của Viện; bắt đầu đánh số La Mã nhưng không in số
+    { properties: { page: { ...page, borders: coverBorders, pageNumbers: { start: 1, formatType: NumberFormat.LOWER_ROMAN } } }, children: coverPage() },
     ...hoSo,
     { properties: { page: { ...page, pageNumbers: { formatType: NumberFormat.LOWER_ROMAN } } }, footers: { default: footer }, children: front },
     { properties: { page: { ...page, pageNumbers: { start: 1, formatType: NumberFormat.DECIMAL } } }, footers: { default: footer }, children: body },
