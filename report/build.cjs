@@ -39,17 +39,21 @@ const DIAG = path.join(__dirname, '..', 'docs', 'diagrams');
 const IMG = path.join(__dirname, 'img'); // ảnh chụp màn hình (chép từ script/e2e/out)
 const TEXT_W = 21 - 3.5 - 2; // cm
 
-// ── Tài liệu tham khảo: xếp theo a, b, c rồi đánh số lại trích dẫn trong bài ──
-// Theo Quy định Điều 43 mục 12: theo họ tác giả đầu tiên (hoặc tên cơ quan); cùng tác giả thì theo năm
-const sortKey = (t) => {
-  const year = (t.match(/\((\d{4})\)/) || [, '0000'])[1];
-  return `${t.split(/[,(]/)[0].trim()} ${year} ${t}`.toLowerCase();
-};
-const order = C.refs.map((t, i) => ({ t, old: i + 1 })).sort((a, b) => sortKey(a.t).localeCompare(sortKey(b.t)));
-const renum = {}; order.forEach((r, i) => { renum[r.old] = i + 1; });
-// nhóm trích dẫn liền nhau: đánh số mới, xếp tăng dần, viết dạng [4],[14],[15]
-const fixCite = (s) => s.replace(/\[\d+\](?:,\s*\[\d+\])*/g, (grp) =>
-  grp.match(/\d+/g).map((n) => renum[n] ?? Number(n)).sort((a, b) => a - b).map((n) => `[${n}]`).join(','));
+// ── Tài liệu tham khảo kiểu IEEE: đánh số theo thứ tự xuất hiện lần đầu trong bài ──
+const renum = {};
+const order = [];
+(function walk(x) {
+  if (typeof x === 'string') {
+    for (const m of x.matchAll(/(?<!\w)\[(\d+)\]/g)) {
+      const old = Number(m[1]);
+      if (C.refs[old - 1] && !renum[old]) { order.push({ t: C.refs[old - 1], old }); renum[old] = order.length; }
+    }
+  } else if (x && typeof x === 'object') Object.values(x).forEach(walk);
+})([C.moDau, C.ch1, C.ch2, C.placeholders, C.appendix]);
+if (order.length !== C.refs.length) throw new Error('Có tài liệu chưa được trích dẫn trong bài');
+// nhóm trích dẫn liền nhau: đánh số mới, xếp tăng dần, viết dạng [1], [2]
+const fixCite = (s) => s.replace(/(?<!\w)\[\d+\](?:,\s*\[\d+\])*/g, (grp) =>
+  grp.match(/\d+/g).map((n) => renum[n] ?? Number(n)).sort((a, b) => a - b).map((n) => `[${n}]`).join(', '));
 
 // ── Inline: **đậm**, `mã` ──
 function runs(text, base = {}) {
@@ -125,8 +129,8 @@ function render(items) {
 // Nội dung chính (render trước để có danh mục bảng/hình)
 const body = render([...C.moDau, ...C.ch1, ...C.ch2, ...C.placeholders]);
 body.push(new Paragraph({ heading: HeadingLevel.HEADING_1, pageBreakBefore: true, children: [new TextRun('TÀI LIỆU THAM KHẢO')] }));
-body.push(new Paragraph({ spacing: SPACING, children: [new TextRun({ text: 'Tiếng Anh', bold: true })] }));
-order.forEach((r, i) => body.push(new Paragraph({ alignment: AlignmentType.LEFT, spacing: SPACING, indent: { left: CM(1), hanging: CM(1) }, children: runs(`${i + 1}. ${r.t}`) })));
+order.forEach((r, i) => body.push(new Paragraph({ alignment: AlignmentType.LEFT, spacing: SPACING, indent: { left: CM(1.2), hanging: CM(1.2) }, tabStops: [{ type: 'left', position: CM(1.2) }],
+  children: [new TextRun(`[${i + 1}]\t`), ...runs(r.t)] })));
 body.push(...render(C.appendix));
 
 const frontTitle = (t) => new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 0, after: 240 }, children: [new TextRun({ text: t, bold: true })] });
