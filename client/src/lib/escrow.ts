@@ -1,7 +1,7 @@
 import type { Address, Hex, PublicClient } from "viem";
-import { getAbiItem, keccak256, toHex, hexToBigInt } from "viem";
+import { createPublicClient, getAbiItem, http, keccak256, toHex, hexToBigInt } from "viem";
 import { escrowAbi, verifierAbi } from "./abi";
-import { CHAIN, ESCROW, ESCROW_DEPLOY_BLOCK, ZERO } from "./config";
+import { CHAIN, ESCROW, ESCROW_DEPLOY_BLOCK, LOG_SOURCES, ZERO } from "./config";
 
 export const STATUS = ["NONE", "OPEN", "FUNDED", "COMPLETED", "CANCELLED"] as const;
 export type StatusName = (typeof STATUS)[number];
@@ -116,21 +116,42 @@ const EV = {
   withdrawn: getAbiItem({ abi: escrowAbi, name: "Withdrawn" }),
 };
 
-/** eth_getLogs cả dải; nếu RPC từ chối dải dài thì chia nhỏ (chỉ xảy ra ở lần quét đầu tiên). */
-async function getLogsChunked(client: PublicClient, fromBlock: bigint, toBlock: bigint) {
-  const query = (from: bigint, to: bigint) =>
-    client.getLogs({ address: ESCROW, events: Object.values(EV), fromBlock: from, toBlock: to });
-  try {
-    return await query(fromBlock, toBlock);
-  } catch {
-    const STEP = 9_000n;
-    const all: Awaited<ReturnType<typeof query>> = [];
-    for (let from = fromBlock; from <= toBlock; from += STEP + 1n) {
-      const to = from + STEP > toBlock ? toBlock : from + STEP;
-      all.push(...(await query(from, to)));
+const CONFIRMED = 64n; // ~2 epoch (~13 phút): sau mốc này block trên Sepolia đã được chốt (finalized)
+const SHORT_RANGE = 1_000n; // RPC công khai nào cũng cho quét dải cỡ này
+
+const queryLogs = (client: PublicClient, from: bigint, to: bigint) =>
+  client.getLogs({ address: ESCROW, events: Object.values(EV), fromBlock: from, toBlock: to });
+
+/** Quét một dải dài từ một nguồn lịch sử, chia đoạn theo giới hạn của nguồn, tối đa 4 đoạn cùng lúc. */
+async function queryHistory({ url, step }: (typeof LOG_SOURCES)[number], fromBlock: bigint, toBlock: bigint) {
+  const client = createPublicClient({ chain: CHAIN, transport: http(url, { timeout: 15_000 }) }) as PublicClient;
+  // nguồn đồng bộ chậm sẽ trả thiếu log mà không báo lỗi: bỏ qua nguồn đó
+  if ((await client.getBlockNumber()) + CONFIRMED < toBlock) throw new Error(`${url} chưa đồng bộ kịp`);
+  if (!step) return queryLogs(client, fromBlock, toBlock);
+  const starts: bigint[] = [];
+  for (let from = fromBlock; from <= toBlock; from += step) starts.push(from);
+  const parts: Awaited<ReturnType<typeof queryLogs>>[] = [];
+  let next = 0;
+  await Promise.all(Array.from({ length: 4 }, async () => {
+    while (next < starts.length) {
+      const i = next++;
+      const to = starts[i] + step - 1n;
+      parts[i] = await queryLogs(client, starts[i], to > toBlock ? toBlock : to);
     }
-    return all;
+  }));
+  return parts.flat();
+}
+
+/** Dải ngắn hỏi RPC chính; dải dài (lần mở đầu tiên) hoặc khi RPC chính lỗi thì lần lượt thử các nguồn lịch sử. */
+async function getLogs(client: PublicClient, fromBlock: bigint, toBlock: bigint) {
+  let lastError: unknown;
+  if (!LOG_SOURCES.length || toBlock - fromBlock < SHORT_RANGE) {
+    try { return await queryLogs(client, fromBlock, toBlock); } catch (e) { lastError = e; }
   }
+  for (const source of LOG_SOURCES) {
+    try { return await queryHistory(source, fromBlock, toBlock); } catch (e) { lastError = e; }
+  }
+  throw lastError;
 }
 
 // ───────── Bộ đệm log: chỉ quét phần block mới (indexer thu nhỏ chạy trong trình duyệt) ─────────
@@ -140,12 +161,11 @@ async function getLogsChunked(client: PublicClient, fromBlock: bigint, toBlock: 
 // Chỉ log đã đủ CONFIRMED block xác nhận mới được lưu, phần mới hơn luôn được quét lại
 // để một lần reorg ngắn trên Sepolia không làm bộ đệm sai lệch.
 
-type RawLog = Awaited<ReturnType<typeof getLogsChunked>>[number];
+type RawLog = Awaited<ReturnType<typeof getLogs>>[number];
 type Slim<T> = T extends unknown ? Pick<T, Extract<keyof T, "eventName" | "args" | "blockNumber" | "transactionHash">> : never;
 type ScanLog = Slim<RawLog>;
 type LogCache = { scannedTo: bigint; logs: ScanLog[] };
 
-const CONFIRMED = 64n; // ~2 epoch (~13 phút): sau mốc này block trên Sepolia đã được chốt (finalized)
 const PERSIST = CHAIN.id !== 31337; // node Hardhat local bị reset liên tục nên chỉ giữ trong bộ nhớ
 const CACHE_KEY = `cleanhandover:logs:v1:${CHAIN.id}:${ESCROW.toLowerCase()}`;
 let memCache: LogCache | null = null;
@@ -209,7 +229,7 @@ async function getAllLogs(client: PublicClient, latest: bigint): Promise<ScanLog
   // chưa có bộ đệm, hoặc chain bị reset (block mới nhất nhỏ hơn chỗ đã quét): quét lại từ đầu
   if (!cache || cache.scannedTo > latest) cache = { scannedTo: ESCROW_DEPLOY_BLOCK - 1n, logs: [] };
 
-  const fresh = cache.scannedTo < latest ? (await getLogsChunked(client, cache.scannedTo + 1n, latest)).map(slim) : [];
+  const fresh = cache.scannedTo < latest ? (await getLogs(client, cache.scannedTo + 1n, latest)).map(slim) : [];
 
   const stableTo = latest > CONFIRMED ? latest - CONFIRMED : 0n;
   if (stableTo > cache.scannedTo) {

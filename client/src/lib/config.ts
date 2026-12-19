@@ -31,10 +31,17 @@ export const CHECKERS = [
   { id: 3, name: "Ownable", valueLabel: "", needsToken: true },
 ] as const;
 
-// RPC công khai: Tenderly quét được dải block dài cho eth_getLogs, publicnode làm dự phòng
+// RPC công khai để đọc trạng thái hợp đồng và quét các block gần đây; publicnode làm dự phòng
 export const RPC_URLS = LOCAL ? ["http://127.0.0.1:8545"] : [
   "https://sepolia.gateway.tenderly.co",
   "https://ethereum-sepolia-rpc.publicnode.com",
+];
+
+// Nguồn quét lịch sử: RPC miễn phí thường giới hạn dải block của eth_getLogs hoặc đã xóa log cũ,
+// nên dải dài được hỏi ở các nguồn còn giữ đủ log. `step` là số block tối đa mỗi lần hỏi (0: không giới hạn).
+export const LOG_SOURCES = LOCAL ? [] : [
+  { url: "https://eth-sepolia.blockscout.com/api/eth-rpc", step: 0n },
+  { url: "https://rpc.sepolia.ethpandaops.io", step: 9_999n },
 ];
 
 export const EXPLORER = "https://sepolia.etherscan.io";

@@ -490,7 +490,7 @@ const placeholders = [
     'riêng danh sách "ví Safe của tôi" lấy thêm từ Safe Transaction Service, dịch vụ công khai của Safe trả về các ví theo địa chỉ owner. Mỗi ví trong danh sách đều được đọc lại trên chuỗi, chỉ giữ ví mà tài khoản đang kết nối thật sự là owner, nên dịch vụ có trả sai cũng không hiển thị nhầm.',
   ] },
   { p: 'Mọi thao tác ghi (tạo giao dịch, nạp tiền, hoàn tất, hủy, rút tiền, cũng như tạo ví Safe và các giao dịch chuẩn bị ví) đều do ví của người dùng ký; dapp chỉ soạn lời gọi hàm, không giữ khóa bí mật và không thể tự gửi giao dịch. Trước khi chuyển lời gọi cho ví, dapp mô phỏng giao dịch bằng `simulateContract`: nếu hợp đồng sẽ từ chối (ví chưa sẵn sàng, đã quá hạn, sai tài sản kỳ vọng...), người dùng thấy lý do ngay mà không mất phí gas.' },
-  { p: 'Mỗi bản build gắn với đúng một mạng, phù hợp với phạm vi "mỗi giao dịch gắn với một mạng (chain) cụ thể". Bản mặc định dùng Sepolia với hai nút RPC công khai dự phòng cho nhau; nếu nút RPC từ chối truy vấn sự kiện trên dải block dài, dapp tự chia nhỏ thành các đoạn 9.000 block. Khi đặt biến `VITE_CHAIN=local`, dapp được build cho node Hardhat trên máy, dùng cho kiểm thử đầu-cuối (mục 5.5). Hai bản dùng chung toàn bộ mã giao diện, chỉ khác địa chỉ hợp đồng và địa chỉ RPC.' },
+  { p: 'Mỗi bản build gắn với đúng một mạng, phù hợp với phạm vi "mỗi giao dịch gắn với một mạng (chain) cụ thể". Bản mặc định dùng Sepolia với hai nút RPC công khai dự phòng cho nhau; riêng khi quét sự kiện trên dải block dài, dapp hỏi hai nguồn công khai còn giữ đủ log cũ, nguồn có giới hạn thì chia thành các đoạn 9.999 block. Khi đặt biến `VITE_CHAIN=local`, dapp được build cho node Hardhat trên máy, dùng cho kiểm thử đầu-cuối (mục 5.5). Hai bản dùng chung toàn bộ mã giao diện, chỉ khác địa chỉ hợp đồng và địa chỉ RPC.' },
 
   { h2: '4.2 Trợ lý hướng dẫn bàn giao' },
   { p: 'Đề cương mô tả trợ lý hướng dẫn bàn giao: "đọc trạng thái ví qua hàm view của hợp đồng, chỉ ra từng điều kiện chưa đạt và hướng dẫn người bán các bước cần thực hiện. Trợ lý chỉ chẩn đoán và hướng dẫn, không tự dựng hay tự gửi giao dịch thay người bán." Dapp giữ đúng ranh giới này: trợ lý chỉ chẩn đoán; phần chuẩn bị ví bên dưới báo cáo soạn sẵn giao dịch của ví, nhưng chỉ owner tự ký mới gửi được.' },
@@ -735,7 +735,7 @@ const placeholders = [
     'Loại tài sản: chưa xác minh được tài sản không đọc trực tiếp từ ví như vị thế DeFi, tài sản đang stake hay quyền biểu quyết DAO.',
     'Một mạng cho mỗi giao dịch: cùng địa chỉ ví trên mạng khác không được xét.',
     'Phạm vi thực nghiệm: các giao dịch thật trên Sepolia mới chạy với cấu hình một owner mới và một tài sản ETH; các cấu hình nhiều owner, nhiều tài sản mới được kiểm thử trên mạng cục bộ. Mythril phủ thấp ở các nhánh phụ thuộc lời gọi ra hợp đồng ngoài.',
-    'Dapp: chỉ kết nối ví cài trong trình duyệt (MetaMask và ví tương thích EIP-1193), chưa hỗ trợ ví di động qua WalletConnect; giao diện tra cứu quét lại toàn bộ sự kiện mỗi lần tải nên chỉ phù hợp quy mô thử nghiệm.',
+    'Dapp: chỉ kết nối ví cài trong trình duyệt (MetaMask và ví tương thích EIP-1193), chưa hỗ trợ ví di động qua WalletConnect; giao diện tra cứu quét toàn bộ sự kiện ở lần mở đầu tiên nên chỉ phù hợp quy mô thử nghiệm.',
     'Chưa được kiểm toán độc lập: các kết quả kiểm chứng do tác giả tự thực hiện.',
   ] },
 
