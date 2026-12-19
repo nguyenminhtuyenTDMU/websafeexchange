@@ -179,10 +179,10 @@ const initScript = ({ RPC, ACC }) => {
     await cap("Cảnh 3D minh họa ví Safe với các cửa hậu: module lạ, guard, chìa khóa của người bán", 4500);
     const steps = page.locator('ol[aria-label="Các bước bàn giao"] button');
     const stepCaps = [
-      "Bước 1, người bán tạo giao dịch và chuẩn bị ví",
-      "Bước 2, người mua nạp tiền; ví bị khóa để bảo vệ tiền",
-      "Bước 3, hợp đồng tự đổi owner và kiểm tra lại ví trong một giao dịch",
-      "Bước 4, hoàn tất: ví sạch, người bán nhận tiền",
+      "Bước 1, tạo giao dịch: người bán chào bán ví cho một người mua",
+      "Bước 2, chuẩn bị ví: người bán gỡ cửa hậu và bật hợp đồng ký quỹ làm module",
+      "Bước 3, nạp tiền: người mua gửi tiền vào hợp đồng, ví bị khóa để bảo vệ tiền",
+      "Bước 4, hoàn tất: hợp đồng tự đổi owner, kiểm tra ví sạch rồi mới trả tiền cho người bán",
     ];
     for (let i = 0; i < 4; i++) { await soft(`bước ${i + 1}`, async () => { await tap(steps.nth(i)); await cap(stepCaps[i], 2600); }); }
     await scroll(450);
