@@ -168,11 +168,11 @@ function jpgSize(buf) {
 }
 const LOGO = fs.readFileSync(path.join(__dirname, 'assets', 'logo-tdmu.jpg'));
 const logoSize = jpgSize(LOGO);
-// theo BM09 (Mẫu bìa): trường, viện cỡ 16; BÁO CÁO TỐT NGHIỆP cỡ 20; đề tài cỡ 14 canh trái; thông tin cỡ 13 thụt 3 cm
+// theo BM09 (Mẫu bìa): trường, viện cỡ 16; BÁO CÁO TỐT NGHIỆP cỡ 20; đề tài cỡ 14 canh trái; thông tin cỡ 13, thụt 5 cm như bài mẫu của Viện
 const coverLine = (text, size, extra = {}) => new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 120, after: 120 }, ...extra,
   children: [new TextRun({ text, bold: true, size })] });
 // dòng dài xuống hàng thì canh thẳng dưới phần giá trị (thụt treo bằng độ rộng nhãn)
-const info = (label, value, hang = 0) => new Paragraph({ indent: { left: 1701 + hang, hanging: hang }, spacing: { before: 120, after: 120 }, children: [
+const info = (label, value, hang = 0) => new Paragraph({ indent: { left: CM(5) + hang, hanging: hang }, spacing: { before: 20, after: 20 }, children: [
   new TextRun({ text: `${label}: ${value}`, bold: true, size: 26 })] });
 const coverPage = () => [
   coverLine('TRƯỜNG ĐẠI HỌC THỦ DẦU MỘT', 32, { spacing: { before: 0, after: 120 } }),
@@ -184,13 +184,13 @@ const coverPage = () => [
   new Paragraph({ spacing: { before: 120, after: 120 }, children: [new TextRun({ text: 'ĐỀ TÀI:', bold: true, size: 28 })] }),
   new Paragraph({ indent: { left: 567 }, spacing: { before: 120, after: 120, line: 360 }, children: [
     new TextRun({ text: 'XÂY DỰNG HỆ THỐNG CHUYỂN GIAO QUYỀN KIỂM SOÁT VÍ ĐA CHỮ KÝ CLEANHANDOVER', bold: true, size: 28 })] }),
-  new Paragraph({ spacing: { before: 1700 }, children: [] }),
+  new Paragraph({ spacing: { before: 2050 }, children: [] }),
   info('Sinh viên thực hiện', 'Nguyễn Minh Tuyền'),
   info('Lớp', 'D21HTTT01'),
   info('Khoá', '2021 – 2026'),
   info('Ngành', 'Hệ thống thông tin'),
   info('Giảng viên hướng dẫn', 'ThS. Hồ Đắc Hưng'),
-  new Paragraph({ spacing: { before: 1800 }, children: [] }),
+  new Paragraph({ spacing: { before: 1950 }, children: [] }),
   coverLine('Thành phố Hồ Chí Minh, tháng 12 năm 2026', 26),
 ];
 const cover = coverPage();
